@@ -43,6 +43,22 @@ func TestMatrixJSON(t *testing.T) {
 	golden(t, "card.matrix.json", out.Bytes())
 }
 
+func TestDiscoverGolden(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		args []string
+	}{
+		{"basic.discover.txt", []string{"discover", "--repo", "../../testdata/projects/basic"}},
+		{"basic.discover.json", []string{"discover", "--repo", "../../testdata/projects/basic", "--json"}},
+	} {
+		var out, errOut bytes.Buffer
+		if code := run(c.args, &out, &errOut); code != 0 {
+			t.Fatalf("%s: exit %d: %s", c.name, code, errOut.String())
+		}
+		golden(t, c.name, out.Bytes())
+	}
+}
+
 func TestUsageErrors(t *testing.T) {
 	for _, args := range [][]string{
 		nil,
@@ -50,6 +66,7 @@ func TestUsageErrors(t *testing.T) {
 		{"matrix"},
 		{"matrix", "--figma", "K:1:1", "--figma-json", "x.json"},
 		{"matrix", "--figma-json", "does-not-exist.json"},
+		{"discover", "--repo", "does-not-exist"},
 	} {
 		var out, errOut bytes.Buffer
 		if code := run(args, &out, &errOut); code != 2 {

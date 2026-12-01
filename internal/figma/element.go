@@ -3,7 +3,7 @@ package figma
 import (
 	"encoding/json"
 	"fmt"
-	"math"
+	"github.com/OneXeor-Dev/plumb/internal/canon"
 	"sort"
 	"strings"
 )
@@ -106,7 +106,7 @@ func (w *walker) textProps(n *Node) []Prop {
 	if s := n.Style; s != nil && s.FontSize != nil && s.LineHeightPx != nil && s.FontWeight != nil {
 		props = append(props, Prop{
 			Prop:       "type",
-			Value:      num(*s.FontSize) + "/" + num(*s.LineHeightPx) + "/" + num(*s.FontWeight),
+			Value:      canon.Num(*s.FontSize) + "/" + canon.Num(*s.LineHeightPx) + "/" + canon.Num(*s.FontWeight),
 			FigmaName:  w.styleName(n, "text"),
 			VariableID: firstVariable(n, "fontSize", "fontWeight", "lineHeight"),
 		})
@@ -132,11 +132,11 @@ func (w *walker) boxProps(n *Node) []Prop {
 			{"padding_left", n.PaddingLeft, "paddingLeft"},
 		} {
 			if side.v != nil && *side.v != 0 {
-				props = append(props, Prop{Prop: side.name, Value: num(*side.v), VariableID: firstVariable(n, side.vb)})
+				props = append(props, Prop{Prop: side.name, Value: canon.Num(*side.v), VariableID: firstVariable(n, side.vb)})
 			}
 		}
 		if n.ItemSpacing != nil && *n.ItemSpacing != 0 {
-			props = append(props, Prop{Prop: "gap", Value: num(*n.ItemSpacing), VariableID: firstVariable(n, "itemSpacing")})
+			props = append(props, Prop{Prop: "gap", Value: canon.Num(*n.ItemSpacing), VariableID: firstVariable(n, "itemSpacing")})
 		}
 	}
 	if r, ok := radius(n); ok {
@@ -181,12 +181,12 @@ func radius(n *Node) (string, bool) {
 			if r[0] == 0 {
 				return "", false
 			}
-			return num(r[0]), true
+			return canon.Num(r[0]), true
 		}
-		return num(r[0]) + " " + num(r[1]) + " " + num(r[2]) + " " + num(r[3]), true
+		return canon.Num(r[0]) + " " + canon.Num(r[1]) + " " + canon.Num(r[2]) + " " + canon.Num(r[3]), true
 	}
 	if n.CornerRadius != nil && *n.CornerRadius != 0 {
-		return num(*n.CornerRadius), true
+		return canon.Num(*n.CornerRadius), true
 	}
 	return "", false
 }
@@ -212,23 +212,9 @@ func firstSolid(paints []Paint) (string, bool) {
 		if p.Opacity != nil {
 			a *= *p.Opacity
 		}
-		return fmt.Sprintf("#%02X%02X%02X%02X", channel(p.Color.R), channel(p.Color.G), channel(p.Color.B), channel(a)), true
+		return canon.RGBA(p.Color.R, p.Color.G, p.Color.B, a), true
 	}
 	return "", false
-}
-
-func channel(v float64) int { return int(math.Round(v * 255)) }
-
-// num formats a length rounded to 0.01 without trailing zeros. The rounding
-// removes float noise from the API (12.000000001) and nothing more.
-func num(v float64) string {
-	r := math.Round(v*100) / 100
-	s := fmt.Sprintf("%.2f", r)
-	s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
-	if s == "-0" {
-		return "0"
-	}
-	return s
 }
 
 type variableAlias struct {

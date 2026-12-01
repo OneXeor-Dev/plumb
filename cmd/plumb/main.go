@@ -11,6 +11,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/OneXeor-Dev/plumb/internal/discover"
 	"github.com/OneXeor-Dev/plumb/internal/figma"
 )
 
@@ -21,6 +22,7 @@ const usage = `plumb keeps mobile UI code true to a Figma design.
 
 Usage:
   plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--json] [--refresh]
+  plumb discover [--repo <dir>] [--json]
   plumb version
 
 FIGMA_TOKEN must hold a Figma personal access token for --figma.
@@ -38,6 +40,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "matrix":
 		return runMatrix(args[1:], stdout, stderr)
+	case "discover":
+		return runDiscover(args[1:], stdout, stderr)
 	case "version", "--version":
 		fmt.Fprintln(stdout, version)
 		return 0
@@ -153,4 +157,55 @@ func printText(w io.Writer, out MatrixOutput) {
 		}
 	}
 	_ = tw.Flush()
+}
+
+func runDiscover(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("discover", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	repo := fs.String("repo", ".", "repository root")
+	asJSON := fs.Bool("json", false, "print JSON")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if st, err := os.Stat(*repo); err != nil || !st.IsDir() {
+		fmt.Fprintf(stderr, "plumb discover: %s is not a directory\n", *repo)
+		return 2
+	}
+	rep, err := discover.Repo(*repo)
+	if err != nil {
+		fmt.Fprintln(stderr, "plumb:", err)
+		return 2
+	}
+	if *asJSON {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(struct {
+			Schema int `json:"schema"`
+			*discover.Report
+		}{1, rep}); err != nil {
+			fmt.Fprintln(stderr, "plumb:", err)
+			return 2
+		}
+		return 0
+	}
+	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "platform\tcategory\tstatus\tcount\tfiles")
+	for _, e := range rep.Summary {
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%s\n", e.Platform, e.Category, e.Status, e.Count, strings.Join(e.Files, ", "))
+	}
+	_ = tw.Flush()
+	fmt.Fprintln(stdout)
+	tw = tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "platform\tcategory\ttoken\tvalue\tmode\tat")
+	for _, t := range rep.Tokens {
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s:%d\n", t.Platform, t.Category, t.Qualified, t.Value, t.Mode, t.File, t.Line)
+	}
+	_ = tw.Flush()
+	if len(rep.Unresolved) > 0 {
+		fmt.Fprintln(stdout, "\nnot evaluated:")
+		for _, u := range rep.Unresolved {
+			fmt.Fprintf(stdout, "  %s %s %s (%s:%d): %s\n", u.Platform, u.Category, u.Name, u.File, u.Line, u.Reason)
+		}
+	}
+	return 0
 }

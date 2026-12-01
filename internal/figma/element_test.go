@@ -94,14 +94,6 @@ func TestMissingNode(t *testing.T) {
 	}
 }
 
-func TestNum(t *testing.T) {
-	for in, want := range map[float64]string{12: "12", 12.000000001: "12", 0.5: "0.5", 1.255: "1.25", -0.001: "0"} {
-		if got := num(in); got != want {
-			t.Errorf("num(%v) = %q, want %q", in, got, want)
-		}
-	}
-}
-
 func TestParseRef(t *testing.T) {
 	cases := []struct {
 		in   string

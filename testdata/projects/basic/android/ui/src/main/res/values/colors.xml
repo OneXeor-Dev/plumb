@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#FF3366CC</color>
+    <color name="divider">#1F000000</color>
+    <color name="accent">@color/brand_primary</color>
+</resources>

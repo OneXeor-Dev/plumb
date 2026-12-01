@@ -1,0 +1,316 @@
+// Package discover finds the design system declared in a repository:
+// text styles, colours, spacing and radius tokens for Android (Jetpack
+// Compose and XML resources) and iOS (SwiftUI and asset catalogs). Nothing
+// is configured; what cannot be evaluated is reported, never guessed.
+package discover
+
+import (
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+// Platform is the code platform a token belongs to.
+type Platform string
+
+// Platforms.
+const (
+	Android Platform = "android"
+	IOS     Platform = "ios"
+)
+
+// Category is what a token describes.
+type Category string
+
+// Categories. Dimension is a length whose declaration does not say whether
+// it is spacing or a radius; it is eligible for both.
+const (
+	Type      Category = "type"
+	Colour    Category = "colour"
+	Spacing   Category = "spacing"
+	Radius    Category = "radius"
+	Dimension Category = "dimension"
+)
+
+// Token is one design-system value declared in code.
+type Token struct {
+	Platform  Platform `json:"platform"`
+	Category  Category `json:"category"`
+	Name      string   `json:"name"`
+	Qualified string   `json:"qualified"`
+	Value     string   `json:"value"`
+	Mode      string   `json:"mode,omitempty"` // "dark" for dark-scheme colours
+	File      string   `json:"file"`
+	Line      int      `json:"line"`
+
+	alias string // name of the token this one points to, before resolution
+}
+
+// Unresolved is a declaration that looks like a token but whose value plumb
+// cannot evaluate (computed, or an alias to something unknown).
+type Unresolved struct {
+	Platform Platform `json:"platform"`
+	Category Category `json:"category,omitempty"`
+	Name     string   `json:"name"`
+	File     string   `json:"file"`
+	Line     int      `json:"line"`
+	Reason   string   `json:"reason"`
+}
+
+// Entry is one row of the discovery summary.
+type Entry struct {
+	Platform Platform `json:"platform"`
+	Category Category `json:"category"`
+	Status   string   `json:"status"` // found, partial, none
+	Count    int      `json:"count"`
+	Files    []string `json:"files,omitempty"`
+}
+
+// Report is everything discovery found.
+type Report struct {
+	Tokens     []Token      `json:"tokens"`
+	Unresolved []Unresolved `json:"unresolved"`
+	Summary    []Entry      `json:"summary"`
+}
+
+// skipDirs are build outputs and dependency caches; their files are not the
+// project's own design system. Used only when the repo is not a git checkout.
+var skipDirs = map[string]bool{
+	".git": true, "build": true, ".gradle": true, "node_modules": true, "Pods": true,
+	"DerivedData": true, ".build": true, ".idea": true, "Carthage": true,
+}
+
+// Repo discovers the design system under root.
+func Repo(root string) (*Report, error) {
+	files, err := listFiles(root)
+	if err != nil {
+		return nil, err
+	}
+	c := &collector{}
+	for _, rel := range files {
+		if isTestSource(rel) {
+			continue
+		}
+		path := filepath.Join(root, rel)
+		switch {
+		case strings.HasSuffix(rel, ".kt"):
+			if src, err := os.ReadFile(path); err == nil {
+				c.kotlin(rel, string(src))
+			}
+		case strings.HasSuffix(rel, ".swift"):
+			if src, err := os.ReadFile(path); err == nil {
+				c.swift(rel, string(src))
+			}
+		case isValuesXML(rel):
+			if src, err := os.ReadFile(path); err == nil {
+				c.androidValues(rel, src)
+			}
+		case strings.HasSuffix(rel, "/Contents.json") && strings.Contains(rel, ".colorset/"):
+			if src, err := os.ReadFile(path); err == nil {
+				c.colorset(rel, src)
+			}
+		}
+	}
+	c.resolveAliases()
+	return c.report(), nil
+}
+
+// listFiles returns repo-relative paths: tracked and untracked-but-not-ignored
+// files of a git checkout, or a filtered walk otherwise.
+func listFiles(root string) ([]string, error) {
+	cmd := exec.Command("git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard")
+	if out, err := cmd.Output(); err == nil {
+		var files []string
+		for _, f := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+			if f != "" {
+				files = append(files, filepath.ToSlash(f))
+			}
+		}
+		sort.Strings(files)
+		return files, nil
+	}
+	var files []string
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if path != root && skipDirs[d.Name()] {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		rel, _ := filepath.Rel(root, path)
+		files = append(files, filepath.ToSlash(rel))
+		return nil
+	})
+	sort.Strings(files)
+	return files, err
+}
+
+// isTestSource reports files of a test source set (Gradle/KMP `test`,
+// `androidTest`, `commonTest`, ...; Xcode/SwiftPM `...Tests`). Test code
+// is not the shared design system.
+func isTestSource(rel string) bool {
+	parts := strings.Split(rel, "/")
+	for _, p := range parts[:len(parts)-1] {
+		if p == "test" || p == "tests" || strings.HasSuffix(p, "Test") || strings.HasSuffix(p, "Tests") {
+			return true
+		}
+	}
+	return false
+}
+
+func isValuesXML(rel string) bool {
+	dir := filepath.Base(filepath.Dir(rel))
+	return strings.HasSuffix(rel, ".xml") && (dir == "values" || strings.HasPrefix(dir, "values-")) &&
+		(strings.HasPrefix(rel, "res/") || strings.Contains(rel, "/res/"))
+}
+
+type collector struct {
+	tokens     []Token
+	unresolved []Unresolved
+}
+
+func (c *collector) add(t Token) { c.tokens = append(c.tokens, t) }
+
+func (c *collector) skip(u Unresolved) { c.unresolved = append(c.unresolved, u) }
+
+// resolveAliases gives every alias token the value of the token it names on
+// the same platform (repeated until nothing changes, so chains resolve).
+// An alias whose target is missing or ambiguous becomes unresolved.
+func (c *collector) resolveAliases() {
+	for changed := true; changed; {
+		changed = false
+		for i := range c.tokens {
+			t := &c.tokens[i]
+			if t.alias == "" {
+				continue
+			}
+			var hits []*Token
+			for j := range c.tokens {
+				o := &c.tokens[j]
+				if j != i && o.Platform == t.Platform && o.alias == "" && (o.Name == t.alias || o.Qualified == t.alias) {
+					hits = append(hits, o)
+				}
+			}
+			if len(hits) > 1 {
+				// A light and a dark variant share a name: an alias in a
+				// mode points to the target in the same mode.
+				var same []*Token
+				for _, h := range hits {
+					if h.Mode == t.Mode {
+						same = append(same, h)
+					}
+				}
+				hits = same
+			}
+			if len(hits) == 1 {
+				t.Value, t.alias = hits[0].Value, ""
+				if t.Category == "" || t.Category == Dimension {
+					t.Category = hits[0].Category
+				}
+				changed = true
+			}
+		}
+	}
+	tokenFiles := map[string]bool{}
+	for _, t := range c.tokens {
+		if t.alias == "" {
+			tokenFiles[t.File] = true
+		}
+	}
+	kept := c.tokens[:0]
+	for _, t := range c.tokens {
+		if t.alias != "" {
+			// `val enabled = flag` is not a token. An unresolved alias is only
+			// reported where the same file declares real tokens.
+			if !tokenFiles[t.File] {
+				continue
+			}
+			c.skip(Unresolved{Platform: t.Platform, Category: t.Category, Name: t.Name, File: t.File, Line: t.Line,
+				Reason: "alias to " + t.alias + " (not found or ambiguous)"})
+			continue
+		}
+		kept = append(kept, t)
+	}
+	c.tokens = kept
+}
+
+func (c *collector) report() *Report {
+	sort.SliceStable(c.tokens, func(i, j int) bool {
+		a, b := c.tokens[i], c.tokens[j]
+		if a.Platform != b.Platform {
+			return a.Platform < b.Platform
+		}
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		return a.Line < b.Line
+	})
+	r := &Report{Tokens: c.tokens, Unresolved: c.unresolved}
+	if r.Tokens == nil {
+		r.Tokens = []Token{}
+	}
+	if r.Unresolved == nil {
+		r.Unresolved = []Unresolved{}
+	}
+	for _, p := range []Platform{Android, IOS} {
+		for _, cat := range []Category{Type, Colour, Spacing, Radius, Dimension} {
+			e := Entry{Platform: p, Category: cat}
+			files := map[string]bool{}
+			for _, t := range r.Tokens {
+				if t.Platform == p && t.Category == cat {
+					e.Count++
+					files[t.File] = true
+				}
+			}
+			for f := range files {
+				e.Files = append(e.Files, f)
+			}
+			sort.Strings(e.Files)
+			partial := false
+			for _, u := range r.Unresolved {
+				if u.Platform == p && u.Category == cat {
+					partial = true
+				}
+			}
+			switch {
+			case partial:
+				e.Status = "partial"
+			case e.Count > 0:
+				e.Status = "found"
+			default:
+				e.Status = "none"
+			}
+			r.Summary = append(r.Summary, e)
+		}
+	}
+	return r
+}
+
+// lengthCategory decides spacing vs radius for a length from words in the
+// token name, then in the enclosing declarations, then in the file name.
+// These are the English words platform APIs use for the two concepts
+// (padding/spacing/margin; cornerRadius/RoundedCornerShape).
+func lengthCategory(name string, scopes []string, file string) Category {
+	sources := append([]string{name}, scopes...)
+	sources = append(sources, strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)))
+	for _, s := range sources {
+		w := strings.ToLower(s)
+		for _, k := range []string{"radius", "radii", "corner", "shape", "round"} {
+			if strings.Contains(w, k) {
+				return Radius
+			}
+		}
+		for _, k := range []string{"spacing", "space", "padding", "margin", "gap", "inset", "dimen"} {
+			if strings.Contains(w, k) {
+				return Spacing
+			}
+		}
+	}
+	return Dimension
+}
