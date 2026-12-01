@@ -1,0 +1,50 @@
+platform  category   status   count  files
+android   type       partial  4      android/ui/src/main/java/app/theme/Type.kt
+android   colour     partial  10     android/ui/src/main/java/app/theme/Color.kt, android/ui/src/main/res/values-night/colors.xml, android/ui/src/main/res/values/colors.xml
+android   spacing    found    4      android/ui/src/main/java/app/theme/Spacing.kt, android/ui/src/main/res/values/dimens.xml
+android   radius     found    3      android/ui/src/main/java/app/theme/Spacing.kt, android/ui/src/main/res/values/dimens.xml
+android   dimension  found    1      android/ui/src/main/java/app/theme/Sizes.kt
+ios       type       found    2      ios/App/Theme/Theme.swift
+ios       colour     partial  4      ios/App/Assets.xcassets/Surface.colorset/Contents.json, ios/App/Theme/Theme.swift
+ios       spacing    found    3      ios/App/Theme/Theme.swift
+ios       radius     found    1      ios/App/Theme/Theme.swift
+ios       dimension  none     0      
+
+platform  category   token                       value      mode  at
+android   colour     Ink                         #1A1A1AFF        android/ui/src/main/java/app/theme/Color.kt:3
+android   colour     SurfaceRaised               #F4F6F8FF        android/ui/src/main/java/app/theme/Color.kt:4
+android   colour     Overlay                     #00000080        android/ui/src/main/java/app/theme/Color.kt:5
+android   colour     LightColors.primary         #1A1A1AFF        android/ui/src/main/java/app/theme/Color.kt:10
+android   colour     LightColors.surface         #F4F6F8FF        android/ui/src/main/java/app/theme/Color.kt:11
+android   colour     DarkColors.primary          #FFFFFFFF  dark  android/ui/src/main/java/app/theme/Color.kt:14
+android   dimension  Sizes.icon                  24               android/ui/src/main/java/app/theme/Sizes.kt:5
+android   spacing    Spacing.sm                  8                android/ui/src/main/java/app/theme/Spacing.kt:4
+android   spacing    Spacing.md                  12               android/ui/src/main/java/app/theme/Spacing.kt:5
+android   spacing    Spacing.screenEdge          12               android/ui/src/main/java/app/theme/Spacing.kt:6
+android   radius     Shapes.card                 10               android/ui/src/main/java/app/theme/Spacing.kt:11
+android   radius     Shapes.chip                 4                android/ui/src/main/java/app/theme/Spacing.kt:12
+android   type       AppTypography.titleSmall    16/24/600        android/ui/src/main/java/app/theme/Type.kt:5
+android   type       AppTypography.bodyMedium    14/20/400        android/ui/src/main/java/app/theme/Type.kt:6
+android   type       AppTypography.labelLarge    14/20/500        android/ui/src/main/java/app/theme/Type.kt:7
+android   type       Caption                     12/16/-          android/ui/src/main/java/app/theme/Type.kt:10
+android   colour     R.color.brand_primary       #99BBEEFF  dark  android/ui/src/main/res/values-night/colors.xml:3
+android   colour     R.color.brand_primary       #3366CCFF        android/ui/src/main/res/values/colors.xml:3
+android   colour     R.color.divider             #0000001F        android/ui/src/main/res/values/colors.xml:4
+android   colour     R.color.accent              #3366CCFF        android/ui/src/main/res/values/colors.xml:5
+android   spacing    R.dimen.spacing_lg          16               android/ui/src/main/res/values/dimens.xml:3
+android   radius     R.dimen.card_corner_radius  12               android/ui/src/main/res/values/dimens.xml:4
+ios       colour     Surface                     #F4F6F8FF        ios/App/Assets.xcassets/Surface.colorset/Contents.json:1
+ios       colour     Surface                     #1C1C1EFF  dark  ios/App/Assets.xcassets/Surface.colorset/Contents.json:1
+ios       type       Font.titleSmall             16/-/600         ios/App/Theme/Theme.swift:4
+ios       type       Font.display                32/-/-           ios/App/Theme/Theme.swift:5
+ios       colour     Color.ink                   #1A1A1AFF        ios/App/Theme/Theme.swift:10
+ios       colour     Color.surfaceRaised         #F4F6F8FF        ios/App/Theme/Theme.swift:11
+ios       spacing    Spacing.sm                  8                ios/App/Theme/Theme.swift:16
+ios       spacing    Spacing.md                  12               ios/App/Theme/Theme.swift:17
+ios       spacing    Spacing.edge                12               ios/App/Theme/Theme.swift:18
+ios       radius     Radius.card                 10               ios/App/Theme/Theme.swift:22
+
+not evaluated:
+  android colour Computed (android/ui/src/main/java/app/theme/Color.kt:6): colour is not a 0xAARRGGBB literal
+  android type Scaled (android/ui/src/main/java/app/theme/Type.kt:11): text style has no literal fontSize
+  ios colour brand (ios/App/Theme/Theme.swift:12): colour is not literal red/green/blue

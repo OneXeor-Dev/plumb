@@ -33,7 +33,11 @@ Both commands take `--json`. `plumb mcp` serves the same operations over MCP (st
 
 ## Status
 
-v0.1 in progress. Today `plumb matrix` reads a Figma frame (REST with `FIGMA_TOKEN`, or a saved `nodes` response via `--figma-json`) and prints every element with its exact values and Figma style names; design-system discovery and matching come next. Build: `go build ./cmd/plumb`.
+v0.1 in progress. Build: `go build ./cmd/plumb`.
+
+- `plumb matrix` reads a Figma frame (REST with `FIGMA_TOKEN`, or a saved `nodes` response via `--figma-json`) and prints every element with its exact values and Figma style names.
+- `plumb discover --repo .` lists the design system found in the code: text styles, colours, spacing and radius for Android (Compose, `colors.xml`, `dimens.xml`) and iOS (SwiftUI, asset-catalog colours), with what could not be evaluated.
+- Matching the two (the matrix with code names) comes next.
 
 Design: `docs/design/` (start with `architecture.md`), `docs/roadmap.md`, `docs/testing.md`, `docs/decisions.md`.
 

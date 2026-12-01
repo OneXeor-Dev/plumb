@@ -1,0 +1,416 @@
+{
+  "schema": 1,
+  "tokens": [
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "Ink",
+      "qualified": "Ink",
+      "value": "#1A1A1AFF",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 3
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "SurfaceRaised",
+      "qualified": "SurfaceRaised",
+      "value": "#F4F6F8FF",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 4
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "Overlay",
+      "qualified": "Overlay",
+      "value": "#00000080",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 5
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "primary",
+      "qualified": "LightColors.primary",
+      "value": "#1A1A1AFF",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 10
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "surface",
+      "qualified": "LightColors.surface",
+      "value": "#F4F6F8FF",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 11
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "primary",
+      "qualified": "DarkColors.primary",
+      "value": "#FFFFFFFF",
+      "mode": "dark",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 14
+    },
+    {
+      "platform": "android",
+      "category": "dimension",
+      "name": "icon",
+      "qualified": "Sizes.icon",
+      "value": "24",
+      "file": "android/ui/src/main/java/app/theme/Sizes.kt",
+      "line": 5
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "name": "sm",
+      "qualified": "Spacing.sm",
+      "value": "8",
+      "file": "android/ui/src/main/java/app/theme/Spacing.kt",
+      "line": 4
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "name": "md",
+      "qualified": "Spacing.md",
+      "value": "12",
+      "file": "android/ui/src/main/java/app/theme/Spacing.kt",
+      "line": 5
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "name": "screenEdge",
+      "qualified": "Spacing.screenEdge",
+      "value": "12",
+      "file": "android/ui/src/main/java/app/theme/Spacing.kt",
+      "line": 6
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "name": "card",
+      "qualified": "Shapes.card",
+      "value": "10",
+      "file": "android/ui/src/main/java/app/theme/Spacing.kt",
+      "line": 11
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "name": "chip",
+      "qualified": "Shapes.chip",
+      "value": "4",
+      "file": "android/ui/src/main/java/app/theme/Spacing.kt",
+      "line": 12
+    },
+    {
+      "platform": "android",
+      "category": "type",
+      "name": "titleSmall",
+      "qualified": "AppTypography.titleSmall",
+      "value": "16/24/600",
+      "file": "android/ui/src/main/java/app/theme/Type.kt",
+      "line": 5
+    },
+    {
+      "platform": "android",
+      "category": "type",
+      "name": "bodyMedium",
+      "qualified": "AppTypography.bodyMedium",
+      "value": "14/20/400",
+      "file": "android/ui/src/main/java/app/theme/Type.kt",
+      "line": 6
+    },
+    {
+      "platform": "android",
+      "category": "type",
+      "name": "labelLarge",
+      "qualified": "AppTypography.labelLarge",
+      "value": "14/20/500",
+      "file": "android/ui/src/main/java/app/theme/Type.kt",
+      "line": 7
+    },
+    {
+      "platform": "android",
+      "category": "type",
+      "name": "Caption",
+      "qualified": "Caption",
+      "value": "12/16/-",
+      "file": "android/ui/src/main/java/app/theme/Type.kt",
+      "line": 10
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "brand_primary",
+      "qualified": "R.color.brand_primary",
+      "value": "#99BBEEFF",
+      "mode": "dark",
+      "file": "android/ui/src/main/res/values-night/colors.xml",
+      "line": 3
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "brand_primary",
+      "qualified": "R.color.brand_primary",
+      "value": "#3366CCFF",
+      "file": "android/ui/src/main/res/values/colors.xml",
+      "line": 3
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "divider",
+      "qualified": "R.color.divider",
+      "value": "#0000001F",
+      "file": "android/ui/src/main/res/values/colors.xml",
+      "line": 4
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "accent",
+      "qualified": "R.color.accent",
+      "value": "#3366CCFF",
+      "file": "android/ui/src/main/res/values/colors.xml",
+      "line": 5
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "name": "spacing_lg",
+      "qualified": "R.dimen.spacing_lg",
+      "value": "16",
+      "file": "android/ui/src/main/res/values/dimens.xml",
+      "line": 3
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "name": "card_corner_radius",
+      "qualified": "R.dimen.card_corner_radius",
+      "value": "12",
+      "file": "android/ui/src/main/res/values/dimens.xml",
+      "line": 4
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "name": "Surface",
+      "qualified": "Surface",
+      "value": "#F4F6F8FF",
+      "file": "ios/App/Assets.xcassets/Surface.colorset/Contents.json",
+      "line": 1
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "name": "Surface",
+      "qualified": "Surface",
+      "value": "#1C1C1EFF",
+      "mode": "dark",
+      "file": "ios/App/Assets.xcassets/Surface.colorset/Contents.json",
+      "line": 1
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "name": "titleSmall",
+      "qualified": "Font.titleSmall",
+      "value": "16/-/600",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 4
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "name": "display",
+      "qualified": "Font.display",
+      "value": "32/-/-",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 5
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "name": "ink",
+      "qualified": "Color.ink",
+      "value": "#1A1A1AFF",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 10
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "name": "surfaceRaised",
+      "qualified": "Color.surfaceRaised",
+      "value": "#F4F6F8FF",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 11
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "name": "sm",
+      "qualified": "Spacing.sm",
+      "value": "8",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 16
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "name": "md",
+      "qualified": "Spacing.md",
+      "value": "12",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 17
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "name": "edge",
+      "qualified": "Spacing.edge",
+      "value": "12",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 18
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "name": "card",
+      "qualified": "Radius.card",
+      "value": "10",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 22
+    }
+  ],
+  "unresolved": [
+    {
+      "platform": "android",
+      "category": "colour",
+      "name": "Computed",
+      "file": "android/ui/src/main/java/app/theme/Color.kt",
+      "line": 6,
+      "reason": "colour is not a 0xAARRGGBB literal"
+    },
+    {
+      "platform": "android",
+      "category": "type",
+      "name": "Scaled",
+      "file": "android/ui/src/main/java/app/theme/Type.kt",
+      "line": 11,
+      "reason": "text style has no literal fontSize"
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "name": "brand",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 12,
+      "reason": "colour is not literal red/green/blue"
+    }
+  ],
+  "summary": [
+    {
+      "platform": "android",
+      "category": "type",
+      "status": "partial",
+      "count": 4,
+      "files": [
+        "android/ui/src/main/java/app/theme/Type.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "status": "partial",
+      "count": 10,
+      "files": [
+        "android/ui/src/main/java/app/theme/Color.kt",
+        "android/ui/src/main/res/values-night/colors.xml",
+        "android/ui/src/main/res/values/colors.xml"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "status": "found",
+      "count": 4,
+      "files": [
+        "android/ui/src/main/java/app/theme/Spacing.kt",
+        "android/ui/src/main/res/values/dimens.xml"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "status": "found",
+      "count": 3,
+      "files": [
+        "android/ui/src/main/java/app/theme/Spacing.kt",
+        "android/ui/src/main/res/values/dimens.xml"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "dimension",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "android/ui/src/main/java/app/theme/Sizes.kt"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "status": "partial",
+      "count": 4,
+      "files": [
+        "ios/App/Assets.xcassets/Surface.colorset/Contents.json",
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "status": "found",
+      "count": 3,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    }
+  ]
+}
