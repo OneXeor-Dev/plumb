@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "source": {
+    "nodes": [
+      "1:1"
+    ],
+    "version": "100"
+  },
+  "elements": [
+    {
+      "id": "1:10",
+      "path": "Screen/Card",
+      "kind": "container",
+      "props": [
+        {
+          "prop": "padding_top",
+          "value": "12"
+        },
+        {
+          "prop": "padding_right",
+          "value": "12"
+        },
+        {
+          "prop": "padding_bottom",
+          "value": "12"
+        },
+        {
+          "prop": "padding_left",
+          "value": "12"
+        },
+        {
+          "prop": "gap",
+          "value": "8",
+          "variable_id": "VariableID:1:2"
+        },
+        {
+          "prop": "radius",
+          "value": "10"
+        },
+        {
+          "prop": "fill",
+          "value": "#F4F6F8FF",
+          "figma_name": "Surface/Raised"
+        }
+      ]
+    },
+    {
+      "id": "1:12",
+      "path": "Screen/Card/Title",
+      "kind": "text",
+      "props": [
+        {
+          "prop": "type",
+          "value": "16/24/600",
+          "figma_name": "Title/S"
+        },
+        {
+          "prop": "fill",
+          "value": "#1A1A1A80"
+        }
+      ]
+    },
+    {
+      "id": "1:20",
+      "path": "Screen/Card/Primary",
+      "kind": "component",
+      "props": [
+        {
+          "prop": "component",
+          "value": "Button"
+        },
+        {
+          "prop": "radius",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "id": "1:30",
+      "path": "Screen/Card/Photo",
+      "kind": "image",
+      "props": null
+    },
+    {
+      "id": "1:60",
+      "path": "Screen/Card/Chip",
+      "kind": "container",
+      "props": [
+        {
+          "prop": "radius",
+          "value": "4 4 0 0"
+        },
+        {
+          "prop": "stroke",
+          "value": "#000000FF"
+        }
+      ]
+    }
+  ]
+}
