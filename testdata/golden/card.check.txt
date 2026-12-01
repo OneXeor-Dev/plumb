@@ -8,13 +8,11 @@ findings:
 
 not checked (property x platform):
   1  android: no text colour set in the anchored code
-  1  android: property not checked in this version
-  3  android: unanchored
+  4  android: unanchored
   1  ios: no text colour set in the anchored code
   1  ios: no token has the Figma value #1A1A1A80
   1  ios: no token has the Figma value 14/20/600
-  1  ios: property not checked in this version
-  3  ios: unanchored
+  4  ios: unanchored
 
 elements:
   finding     1:10 Screen/Card  android=android/ui/src/main/java/app/screen/AccountCard.kt#AccountCard  ios=ios/App/AccountCard.swift#AccountCard
