@@ -33,7 +33,7 @@ Both commands take `--json`. `plumb mcp` serves the same operations over MCP (st
 
 ## Status
 
-v0.1 in progress. Build: `go build ./cmd/plumb`.
+v0.1.0. Install: download a binary from [Releases](https://github.com/OneXeor-Dev/plumb/releases), or `go install github.com/OneXeor-Dev/plumb/cmd/plumb@latest`.
 
 - `plumb matrix --figma <key>:<node> --repo .` reads a Figma frame (REST with `FIGMA_TOKEN`, or `--figma-json` for a saved `nodes` response) and maps every value to the design-system token in your code for Android and iOS: by Figma style name first, by exact value otherwise. It states the design-system situation per category, lists drift (same name, different value), and asks instead of guessing when a value is off-scale or several tokens fit. `--expand` also reports layers inside component instances.
 - `plumb discover --repo .` lists the design system found in the code: text styles, colours, spacing and radius for Android (Compose, `colors.xml`, `dimens.xml`) and iOS (SwiftUI, asset-catalog colours), with what could not be evaluated.
