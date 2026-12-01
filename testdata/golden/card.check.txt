@@ -1,0 +1,25 @@
+elements 6: ok 0, with findings 3, not checked 3
+
+findings:
+  LITERAL Screen/Card 1:10 padding ios: uses the literal 16, expected Spacing.md (12) (ios/App/AccountCard.swift:13)
+  LITERAL Screen/Card 1:10 gap android: uses the literal 8, expected Spacing.sm (8) (android/ui/src/main/java/app/screen/AccountCard.kt:11)
+  WRONG_TOKEN Screen/Card/Title 1:12 type android: uses AppTypography.bodyMedium (14/20/400), expected AppTypography.titleSmall (16/24/600) (android/ui/src/main/java/app/screen/AccountCard.kt:14)
+  PARITY Screen/Card/Action 1:14 type ios: Android uses 14/20/500, iOS uses 16/-/600 (ios/App/AccountCard.swift:10)
+
+not checked (property x platform):
+  1  android: no text colour set in the anchored code
+  1  android: property not checked in this version
+  3  android: unanchored
+  1  ios: no text colour set in the anchored code
+  1  ios: no token has the Figma value #1A1A1A80
+  1  ios: no token has the Figma value 14/20/600
+  1  ios: property not checked in this version
+  3  ios: unanchored
+
+elements:
+  finding     1:10 Screen/Card  android=android/ui/src/main/java/app/screen/AccountCard.kt#AccountCard  ios=ios/App/AccountCard.swift#AccountCard
+  finding     1:12 Screen/Card/Title  android=android/ui/src/main/java/app/screen/AccountCard.kt:14 (text)  ios=ios/App/AccountCard.swift:6 (text)
+  finding     1:14 Screen/Card/Action  android=android/ui/src/main/java/app/screen/AccountCard.kt:16 (text)  ios=ios/App/AccountCard.swift:10 (text)
+  not-checked 1:20 Screen/Card/Primary
+  not-checked 1:30 Screen/Card/Photo
+  not-checked 1:60 Screen/Card/Chip

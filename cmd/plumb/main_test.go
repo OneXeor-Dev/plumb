@@ -59,6 +59,23 @@ func TestDiscoverGolden(t *testing.T) {
 	}
 }
 
+func TestCheckGolden(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		args []string
+	}{
+		{"card.check.txt", nil},
+		{"card.check.json", []string{"--json"}},
+	} {
+		var out, errOut bytes.Buffer
+		args := append([]string{"check", "--plan", "../../testdata/plans/card.plan.json", "--repo", "../../testdata/projects/checked"}, c.args...)
+		if code := run(args, &out, &errOut); code != 1 {
+			t.Fatalf("%s: exit %d, want 1 (findings): %s", c.name, code, errOut.String())
+		}
+		golden(t, c.name, out.Bytes())
+	}
+}
+
 func TestUsageErrors(t *testing.T) {
 	for _, args := range [][]string{
 		nil,
@@ -67,6 +84,10 @@ func TestUsageErrors(t *testing.T) {
 		{"matrix", "--figma", "K:1:1", "--figma-json", "x.json"},
 		{"matrix", "--figma-json", "does-not-exist.json"},
 		{"discover", "--repo", "does-not-exist"},
+		{"check"},
+		{"check", "--plan", "does-not-exist.json"},
+		{"check", "--plan", "../../testdata/figma/card.json"},
+		{"check", "--plan", "../../testdata/plans/card.plan.json", "--repo", "does-not-exist"},
 	} {
 		var out, errOut bytes.Buffer
 		if code := run(args, &out, &errOut); code != 2 {

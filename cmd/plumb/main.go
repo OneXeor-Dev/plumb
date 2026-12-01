@@ -23,8 +23,13 @@ const usage = `plumb keeps mobile UI code true to a Figma design.
 
 Usage:
   plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>] [--expand] [--json] [--refresh]
+  plumb check --plan <file> [--repo <dir>] [--json]
   plumb discover [--repo <dir>] [--json]
   plumb version
+
+A plan is the JSON of plumb matrix with anchors filled ("path/File.kt#Symbol")
+and, optionally, a token chosen per prop and platform ("plan": {"ios": "Spacing.md"}).
+check exits 1 when it finds a difference.
 
 FIGMA_TOKEN must hold a Figma personal access token for --figma.
 `
@@ -41,6 +46,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "matrix":
 		return runMatrix(args[1:], stdout, stderr)
+	case "check":
+		return runCheck(args[1:], stdout, stderr)
 	case "discover":
 		return runDiscover(args[1:], stdout, stderr)
 	case "version", "--version":

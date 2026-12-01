@@ -11,6 +11,14 @@ All notable changes are documented here. The format follows
 - A Kotlin Multiplatform design system is an iOS token source too: tokens
   declared in `commonMain` count for iOS when Swift code references the
   object, factory function or `<File>Kt` class that holds them.
+- `plumb check --plan plan.json --repo .` checks code against a plan: the
+  JSON of `plumb matrix` with anchors filled. Anchors are written by the
+  caller (`path#Symbol`) or derived from a text element's characters when
+  exactly one place in code uses them (literal or string resource). Rules:
+  `WRONG_TOKEN`, `LITERAL`, `PARITY`, `PLAN_TOKEN`. Every element ends as ok,
+  with findings, or not checked with the reason; exit code 1 on findings.
+- `plumb matrix --json` elements carry `text` (text elements) and empty
+  `anchors` per platform for the caller to fill.
 
 ## [0.1.0] — 2026-12-01
 

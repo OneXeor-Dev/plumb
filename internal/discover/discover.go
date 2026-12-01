@@ -145,6 +145,22 @@ func Repo(root string) (*Report, error) {
 	return r, nil
 }
 
+// Files lists the repo-relative source files plumb reads under root:
+// git-tracked and untracked-but-not-ignored files, minus test sources.
+func Files(root string) ([]string, error) {
+	all, err := listFiles(root)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, f := range all {
+		if !isTestSource(f) {
+			out = append(out, f)
+		}
+	}
+	return out, nil
+}
+
 // listFiles returns repo-relative paths: tracked and untracked-but-not-ignored
 // files of a git checkout, or a filtered walk otherwise.
 func listFiles(root string) ([]string, error) {

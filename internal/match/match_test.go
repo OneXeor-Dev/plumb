@@ -76,13 +76,13 @@ func TestAliasIsNotASecondCandidate(t *testing.T) {
 }
 
 func TestTypeComparesStatedParts(t *testing.T) {
-	if !sameValue(discover.Type, "16/24/600", "16/-/600") {
+	if !SameValue(discover.Type, "16/24/600", "16/-/600") {
 		t.Error("SwiftUI font without line height must match on size and weight")
 	}
-	if sameValue(discover.Type, "16/24/600", "16/-/700") {
+	if SameValue(discover.Type, "16/24/600", "16/-/700") {
 		t.Error("different weight must not match")
 	}
-	if sameValue(discover.Type, "16/24/600", "-/-/600") {
+	if SameValue(discover.Type, "16/24/600", "-/-/600") {
 		t.Error("a token without size is not comparable")
 	}
 }
@@ -125,7 +125,7 @@ func TestDarkTokensNotMatched(t *testing.T) {
 	dark := tok(discover.Colour, "surface", "#000000FF")
 	dark.Mode = "dark"
 	rep := &discover.Report{Platforms: []discover.Platform{discover.Android}, Tokens: []discover.Token{dark}}
-	if got := tokens(rep, discover.Android, discover.Colour); len(got) != 0 {
+	if got := Tokens(rep, discover.Android, discover.Colour); len(got) != 0 {
 		t.Fatalf("dark token used: %+v", got)
 	}
 }
@@ -135,14 +135,14 @@ func TestIdenticalVariantDeclarationsAreOneToken(t *testing.T) {
 	b := a
 	b.File = "variantB/T.kt"
 	rep := &discover.Report{Platforms: []discover.Platform{discover.Android}, Tokens: []discover.Token{a, b}}
-	toks := tokens(rep, discover.Android, discover.Colour)
+	toks := Tokens(rep, discover.Android, discover.Colour)
 	if ref, _ := resolve(figma.Prop{Prop: "fill", Value: "#F0F0F0FF"}, discover.Colour, toks); ref.Match != ByValue {
 		t.Fatalf("ref = %+v", ref)
 	}
 	c := a
 	c.File, c.Value = "variantC/T.kt", "#000000FF"
 	rep.Tokens = append(rep.Tokens, c)
-	if got := tokens(rep, discover.Android, discover.Colour); len(got) != 2 {
+	if got := Tokens(rep, discover.Android, discover.Colour); len(got) != 2 {
 		t.Fatalf("a different value in another variant must stay: %+v", got)
 	}
 }
