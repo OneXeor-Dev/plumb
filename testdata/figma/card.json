@@ -1,0 +1,60 @@
+{
+  "name": "Fixture file",
+  "version": "100",
+  "nodes": {
+    "1:1": {
+      "document": {
+        "id": "1:1", "name": "Screen", "type": "FRAME",
+        "absoluteBoundingBox": {"x": 0, "y": 0, "width": 390, "height": 844},
+        "fills": [{"type": "SOLID", "color": {"r": 1, "g": 1, "b": 1, "a": 1}}],
+        "children": [
+          {
+            "id": "1:10", "name": "Card", "type": "FRAME",
+            "layoutMode": "VERTICAL", "paddingLeft": 12, "paddingRight": 12, "paddingTop": 12, "paddingBottom": 12.000000001,
+            "itemSpacing": 8, "cornerRadius": 10,
+            "fills": [{"type": "SOLID", "color": {"r": 0.956862745, "g": 0.964705882, "b": 0.97254902, "a": 1}}],
+            "styles": {"fill": "S:fill1"},
+            "boundVariables": {"itemSpacing": {"type": "VARIABLE_ALIAS", "id": "VariableID:1:2"}},
+            "children": [
+              {
+                "id": "1:12", "name": "Title", "type": "TEXT", "characters": "Account",
+                "style": {"fontFamily": "Inter", "fontWeight": 600, "fontSize": 16, "lineHeightPx": 24, "letterSpacing": 0},
+                "fills": [{"type": "SOLID", "color": {"r": 0.1, "g": 0.1, "b": 0.1, "a": 1}, "opacity": 0.5}],
+                "styles": {"text": "S:text1"}
+              },
+              {
+                "id": "1:13", "name": "Hidden note", "type": "TEXT", "visible": false, "characters": "x",
+                "style": {"fontFamily": "Inter", "fontWeight": 400, "fontSize": 12, "lineHeightPx": 16}
+              },
+              {
+                "id": "1:20", "name": "Primary", "type": "INSTANCE", "componentId": "C:1",
+                "cornerRadius": 8,
+                "children": [
+                  {"id": "I1:20;1:1", "name": "Label", "type": "TEXT", "characters": "Continue",
+                   "style": {"fontFamily": "Inter", "fontWeight": 600, "fontSize": 14, "lineHeightPx": 20}}
+                ]
+              },
+              {
+                "id": "1:30", "name": "Photo", "type": "RECTANGLE",
+                "fills": [{"type": "IMAGE", "imageRef": "fixture-image"}]
+              },
+              {"id": "1:40", "name": "Mask", "type": "RECTANGLE", "isMask": true,
+               "fills": [{"type": "SOLID", "color": {"r": 0, "g": 0, "b": 0, "a": 1}}]},
+              {"id": "1:50", "name": "Spacer", "type": "FRAME"},
+              {
+                "id": "1:60", "name": "Chip", "type": "FRAME", "rectangleCornerRadii": [4, 4, 0, 0],
+                "strokes": [{"type": "SOLID", "color": {"r": 0, "g": 0, "b": 0, "a": 1}}], "strokeWeight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "components": {"C:1": {"name": "Size=Medium, Type=Primary", "componentSetId": "CS:1"}},
+      "componentSets": {"CS:1": {"name": "Button"}},
+      "styles": {
+        "S:fill1": {"name": "Surface/Raised", "styleType": "FILL"},
+        "S:text1": {"name": "Title/S", "styleType": "TEXT"}
+      }
+    }
+  }
+}

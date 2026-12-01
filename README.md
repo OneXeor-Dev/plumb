@@ -33,7 +33,9 @@ Both commands take `--json`. `plumb mcp` serves the same operations over MCP (st
 
 ## Status
 
-Design phase. See `docs/design/` (start with `architecture.md`), `docs/roadmap.md`, `docs/testing.md`, `docs/decisions.md`.
+v0.1 in progress. Today `plumb matrix` reads a Figma frame (REST with `FIGMA_TOKEN`, or a saved `nodes` response via `--figma-json`) and prints every element with its exact values and Figma style names; design-system discovery and matching come next. Build: `go build ./cmd/plumb`.
+
+Design: `docs/design/` (start with `architecture.md`), `docs/roadmap.md`, `docs/testing.md`, `docs/decisions.md`.
 
 ## Docs
 

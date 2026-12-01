@@ -1,0 +1,15 @@
+element              id    kind       prop            value      figma name
+Screen/Card          1:10  container  padding_top     12         
+                                      padding_right   12         
+                                      padding_bottom  12         
+                                      padding_left    12         
+                                      gap             8          variable VariableID:1:2 (name unavailable)
+                                      radius          10         
+                                      fill            #F4F6F8FF  Surface/Raised
+Screen/Card/Title    1:12  text       type            16/24/600  Title/S
+                                      fill            #1A1A1A80  
+Screen/Card/Primary  1:20  component  component       Button     
+                                      radius          8          
+Screen/Card/Photo    1:30  image                                 
+Screen/Card/Chip     1:60  container  radius          4 4 0 0    
+                                      stroke          #000000FF  
