@@ -1,0 +1,521 @@
+{
+  "schema": 1,
+  "source": {
+    "nodes": [
+      "2:1"
+    ],
+    "version": "200"
+  },
+  "discovery": [
+    {
+      "platform": "android",
+      "category": "type",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "icon",
+      "status": "found",
+      "count": 3,
+      "files": [
+        "android/ui/src/main/res/drawable/arrow_back.xml",
+        "android/ui/src/main/res/drawable/ic_close.xml",
+        "android/ui/src/main/res/drawable/ic_star.xml"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "component",
+      "status": "found",
+      "count": 5,
+      "files": [
+        "android/ui/src/main/java/app/ui/PrimaryButton.kt",
+        "android/ui/src/main/java/app/ui/Toolbar.kt"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "icon",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "ios/App/Assets.xcassets/ArrowBack.imageset/Contents.json",
+        "ios/App/Assets.xcassets/Close.imageset/Contents.json"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "component",
+      "status": "found",
+      "count": 5,
+      "files": [
+        "ios/App/UI/PrimaryButton.swift",
+        "ios/App/UI/Toolbar.swift"
+      ]
+    }
+  ],
+  "situations": [
+    {
+      "platform": "android",
+      "category": "type",
+      "situation": "none"
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "situation": "none"
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "situation": "none"
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "situation": "none"
+    }
+  ],
+  "elements": [
+    {
+      "id": "2:10",
+      "path": "Toolbar/Back",
+      "kind": "icon",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/ui/Toolbar.kt#BackAction",
+        "ios": "ios/App/UI/Toolbar.swift#BackAction"
+      },
+      "props": [
+        {
+          "prop": "icon",
+          "value": "Icons/Arrow Back",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "R.drawable.arrow_back",
+              "file": "android/ui/src/main/res/drawable/arrow_back.xml",
+              "line": 1
+            },
+            "ios": {
+              "match": "name",
+              "token": "ArrowBack",
+              "file": "ios/App/Assets.xcassets/ArrowBack.imageset/Contents.json",
+              "line": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:11",
+      "path": "Toolbar/Close",
+      "kind": "icon",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/ui/Toolbar.kt#CloseAction",
+        "ios": "ios/App/UI/Toolbar.swift#CloseAction"
+      },
+      "props": [
+        {
+          "prop": "icon",
+          "value": "Icons/Close",
+          "refs": {
+            "android": {
+              "match": "ambiguous",
+              "candidates": [
+                {
+                  "token": "R.drawable.ic_close",
+                  "value": "",
+                  "file": "android/ui/src/main/res/drawable/ic_close.xml",
+                  "line": 1
+                }
+              ]
+            },
+            "ios": {
+              "match": "name",
+              "token": "Close",
+              "file": "ios/App/Assets.xcassets/Close.imageset/Contents.json",
+              "line": 1
+            }
+          },
+          "plan": {
+            "android": "R.drawable.ic_close"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:12",
+      "path": "Toolbar/Search",
+      "kind": "icon",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/ui/Toolbar.kt#SearchAction",
+        "ios": "ios/App/UI/Toolbar.swift#SearchAction"
+      },
+      "props": [
+        {
+          "prop": "icon",
+          "value": "search",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          },
+          "plan": {
+            "android": "Icons.Filled.Search",
+            "ios": "magnifyingglass"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:13",
+      "path": "Toolbar/Logo",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": []
+    },
+    {
+      "id": "2:16",
+      "path": "Toolbar/Glyph",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": []
+    },
+    {
+      "id": "2:20",
+      "path": "Toolbar/Submit",
+      "kind": "component",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/ui/Toolbar.kt#AppToolbar",
+        "ios": "ios/App/UI/Toolbar.swift#AppToolbar"
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Buttons/Primary Button",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "PrimaryButton",
+              "file": "android/ui/src/main/java/app/ui/PrimaryButton.kt",
+              "line": 4
+            },
+            "ios": {
+              "match": "name",
+              "token": "PrimaryButton",
+              "file": "ios/App/UI/PrimaryButton.swift",
+              "line": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:21",
+      "path": "Toolbar/Badge",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Badge",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:22",
+      "path": "Toolbar/Divider",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Divider",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:23",
+      "path": "Toolbar/Brand",
+      "kind": "text",
+      "text": "brand",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "20/20/400",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "drift": [],
+  "ds_candidates": [],
+  "findings": [
+    {
+      "rule": "WRONG_ICON",
+      "element_id": "2:11",
+      "path": "Toolbar/Close",
+      "prop": "icon",
+      "platform": "android",
+      "expected": {
+        "token": "R.drawable.ic_close",
+        "value": "Icons/Close"
+      },
+      "actual": {
+        "token": "R.drawable.ic_star",
+        "file": "android/ui/src/main/java/app/ui/Toolbar.kt",
+        "line": 21
+      },
+      "message": "uses icon R.drawable.ic_star, expected R.drawable.ic_close"
+    },
+    {
+      "rule": "WRONG_ICON",
+      "element_id": "2:11",
+      "path": "Toolbar/Close",
+      "prop": "icon",
+      "platform": "ios",
+      "expected": {
+        "token": "Close",
+        "value": "Icons/Close"
+      },
+      "actual": {
+        "token": "ArrowBack",
+        "file": "ios/App/UI/Toolbar.swift",
+        "line": 20
+      },
+      "message": "uses icon ArrowBack, expected Close"
+    },
+    {
+      "rule": "WRONG_ICON",
+      "element_id": "2:12",
+      "path": "Toolbar/Search",
+      "prop": "icon",
+      "platform": "android",
+      "expected": {
+        "token": "Icons.Filled.Search",
+        "value": "search"
+      },
+      "actual": {
+        "token": "Home",
+        "file": "android/ui/src/main/java/app/ui/Toolbar.kt",
+        "line": 27
+      },
+      "message": "uses icon Home, expected Icons.Filled.Search"
+    }
+  ],
+  "checks": [
+    {
+      "element_id": "2:10",
+      "prop": "icon",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "2:10",
+      "prop": "icon",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "2:11",
+      "prop": "icon",
+      "platform": "android",
+      "state": "finding"
+    },
+    {
+      "element_id": "2:11",
+      "prop": "icon",
+      "platform": "ios",
+      "state": "finding"
+    },
+    {
+      "element_id": "2:12",
+      "prop": "icon",
+      "platform": "android",
+      "state": "finding"
+    },
+    {
+      "element_id": "2:12",
+      "prop": "icon",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "2:20",
+      "prop": "component",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "2:20",
+      "prop": "component",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "2:21",
+      "prop": "component",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "2:21",
+      "prop": "component",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "2:22",
+      "prop": "component",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "2:22",
+      "prop": "component",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "2:23",
+      "prop": "type",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "unanchored: text not found in code"
+    },
+    {
+      "element_id": "2:23",
+      "prop": "type",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "unanchored: text not found in code"
+    }
+  ],
+  "summary": {
+    "elements": 9,
+    "ok": 2,
+    "findings": 2,
+    "not_checked": 5
+  }
+}
