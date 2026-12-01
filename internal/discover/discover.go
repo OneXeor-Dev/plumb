@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/OneXeor-Dev/plumb/internal/source"
 )
 
 // Platform is the code platform a token belongs to.
@@ -93,6 +95,7 @@ func Repo(root string) (*Report, error) {
 	}
 	c := &collector{}
 	present := map[Platform]bool{}
+	swiftIdents := map[string]bool{}
 	for _, rel := range files {
 		if isTestSource(rel) {
 			continue
@@ -112,6 +115,11 @@ func Repo(root string) (*Report, error) {
 		case strings.HasSuffix(rel, ".swift"):
 			if src, err := os.ReadFile(path); err == nil {
 				c.swift(rel, string(src))
+				for _, t := range source.Lex(string(src)) {
+					if t.Kind == source.Ident {
+						swiftIdents[t.Text] = true
+					}
+				}
 			}
 		case isValuesXML(rel):
 			if src, err := os.ReadFile(path); err == nil {
@@ -123,6 +131,7 @@ func Repo(root string) (*Report, error) {
 			}
 		}
 	}
+	c.shareWithSwift(swiftIdents)
 	c.resolveAliases()
 	r := c.report()
 	for _, p := range []Platform{Android, IOS} {
@@ -180,6 +189,37 @@ func isTestSource(rel string) bool {
 		}
 	}
 	return false
+}
+
+// isCommonSource reports files of a Kotlin Multiplatform `commonMain`
+// source set: code compiled for every target of the module.
+func isCommonSource(rel string) bool {
+	for _, p := range strings.Split(rel, "/") {
+		if p == "commonMain" {
+			return true
+		}
+	}
+	return false
+}
+
+// shareWithSwift makes a Kotlin Multiplatform design system an iOS source
+// too: a token declared in `commonMain` also counts for iOS when Swift code
+// in the repo references the declaration that holds it (the object or
+// factory function, or `<File>Kt` for a top-level declaration).
+func (c *collector) shareWithSwift(swiftIdents map[string]bool) {
+	for _, t := range c.tokens {
+		if t.Platform != Android || !isCommonSource(t.File) {
+			continue
+		}
+		holder := strings.SplitN(t.Qualified, ".", 2)[0]
+		if !strings.Contains(t.Qualified, ".") {
+			holder = strings.TrimSuffix(filepath.Base(t.File), ".kt") + "Kt"
+		}
+		if swiftIdents[holder] {
+			t.Platform = IOS
+			c.tokens = append(c.tokens, t)
+		}
+	}
 }
 
 func isValuesXML(rel string) bool {

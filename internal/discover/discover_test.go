@@ -155,3 +155,27 @@ func TestPrivateAndTestSourcesIgnored(t *testing.T) {
 		}
 	}
 }
+
+func TestCommonMainTokensCountForIOSWhenSwiftUsesThem(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "ds/src/commonMain/kotlin/Spacing.kt", "object AppSpacing { val md = 12.dp }\nval Hairline = 1.dp\n")
+	write(t, root, "ds/src/commonMain/kotlin/Radius.kt", "object AppRadius { val sm = 4.dp }\n")
+	write(t, root, "ds/src/androidMain/kotlin/Extra.kt", "object AndroidOnly { val x = 2.dp }\n")
+	write(t, root, "ios/App/Card.swift", "struct Card: View {\n  var body: some View { Text(\"\").padding(AppSpacing.shared.md).border(width: SpacingKt.Hairline) }\n}\n")
+	r, _ := Repo(root)
+	if _, ok := find(r, IOS, "AppSpacing.md", ""); !ok {
+		t.Error("commonMain object used from Swift must be an iOS token")
+	}
+	if _, ok := find(r, IOS, "Hairline", ""); !ok {
+		t.Error("top-level commonMain val used via <File>Kt must be an iOS token")
+	}
+	if _, ok := find(r, IOS, "AppRadius.sm", ""); ok {
+		t.Error("commonMain object not referenced from Swift must stay Android only")
+	}
+	if _, ok := find(r, IOS, "AndroidOnly.x", ""); ok {
+		t.Error("androidMain token must stay Android only")
+	}
+	if _, ok := find(r, Android, "AppSpacing.md", ""); !ok {
+		t.Error("commonMain token must still count for Android")
+	}
+}
