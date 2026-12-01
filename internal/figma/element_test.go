@@ -23,7 +23,7 @@ func byID(els []Element) map[string]Element {
 }
 
 func TestElementsWalk(t *testing.T) {
-	els, err := Elements(loadFixture(t), []string{"1:1"})
+	els, err := Elements(loadFixture(t), []string{"1:1"}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,14 +33,14 @@ func TestElementsWalk(t *testing.T) {
 	}
 	// Root frame is the screen (not an element); hidden text, mask, empty
 	// frame and the instance's inner label are not elements.
-	want := []string{"1:10", "1:12", "1:20", "1:30", "1:60"}
+	want := []string{"1:10", "1:12", "1:14", "1:20", "1:30", "1:60"}
 	if !reflect.DeepEqual(ids, want) {
 		t.Fatalf("ids = %v, want %v", ids, want)
 	}
 }
 
 func TestContainerProps(t *testing.T) {
-	els, _ := Elements(loadFixture(t), []string{"1:1"})
+	els, _ := Elements(loadFixture(t), []string{"1:1"}, false)
 	card := byID(els)["1:10"]
 	want := []Prop{
 		{Prop: "padding_top", Value: "12"},
@@ -60,7 +60,7 @@ func TestContainerProps(t *testing.T) {
 }
 
 func TestTextProps(t *testing.T) {
-	els, _ := Elements(loadFixture(t), []string{"1:1"})
+	els, _ := Elements(loadFixture(t), []string{"1:1"}, false)
 	title := byID(els)["1:12"]
 	want := []Prop{
 		{Prop: "type", Value: "16/24/600", FigmaName: "Title/S"},
@@ -72,7 +72,7 @@ func TestTextProps(t *testing.T) {
 }
 
 func TestInstanceUsesComponentSetName(t *testing.T) {
-	els, _ := Elements(loadFixture(t), []string{"1:1"})
+	els, _ := Elements(loadFixture(t), []string{"1:1"}, false)
 	btn := byID(els)["1:20"]
 	if btn.Kind != KindComponent || btn.Props[0] != (Prop{Prop: "component", Value: "Button"}) {
 		t.Fatalf("instance = %+v", btn)
@@ -80,7 +80,7 @@ func TestInstanceUsesComponentSetName(t *testing.T) {
 }
 
 func TestMixedCornersAndStroke(t *testing.T) {
-	els, _ := Elements(loadFixture(t), []string{"1:1"})
+	els, _ := Elements(loadFixture(t), []string{"1:1"}, false)
 	chip := byID(els)["1:60"]
 	want := []Prop{{Prop: "radius", Value: "4 4 0 0"}, {Prop: "stroke", Value: "#000000FF"}}
 	if !reflect.DeepEqual(chip.Props, want) {
@@ -89,7 +89,7 @@ func TestMixedCornersAndStroke(t *testing.T) {
 }
 
 func TestMissingNode(t *testing.T) {
-	if _, err := Elements(loadFixture(t), []string{"9:9"}); err == nil {
+	if _, err := Elements(loadFixture(t), []string{"9:9"}, false); err == nil {
 		t.Fatal("want error for a node not in the response")
 	}
 }
@@ -118,5 +118,15 @@ func TestParseRef(t *testing.T) {
 		if err != nil || key != c.key || !reflect.DeepEqual(ids, c.ids) {
 			t.Errorf("ParseRef(%q) = %q %v %v", c.in, key, ids, err)
 		}
+	}
+}
+
+func TestExpandWalksIntoInstances(t *testing.T) {
+	els, err := Elements(loadFixture(t), []string{"1:1"}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := byID(els)["I1:20;1:1"]; !ok {
+		t.Fatalf("instance child missing with expand: %v", els)
 	}
 }

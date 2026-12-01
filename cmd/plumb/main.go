@@ -13,6 +13,7 @@ import (
 
 	"github.com/OneXeor-Dev/plumb/internal/discover"
 	"github.com/OneXeor-Dev/plumb/internal/figma"
+	"github.com/OneXeor-Dev/plumb/internal/match"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -21,7 +22,7 @@ var version = "dev"
 const usage = `plumb keeps mobile UI code true to a Figma design.
 
 Usage:
-  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--json] [--refresh]
+  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>] [--expand] [--json] [--refresh]
   plumb discover [--repo <dir>] [--json]
   plumb version
 
@@ -64,9 +65,13 @@ type Source struct {
 
 // MatrixOutput is the JSON document `plumb matrix --json` prints.
 type MatrixOutput struct {
-	Schema   int             `json:"schema"`
-	Source   Source          `json:"source"`
-	Elements []figma.Element `json:"elements"`
+	Schema       int                 `json:"schema"`
+	Source       Source              `json:"source"`
+	Discovery    []discover.Entry    `json:"discovery"`
+	Situations   []match.Situation   `json:"situations"`
+	Elements     []match.Element     `json:"elements"`
+	Drift        []match.Drift       `json:"drift"`
+	DSCandidates []match.DSCandidate `json:"ds_candidates"`
 }
 
 func runMatrix(args []string, stdout, stderr io.Writer) int {
@@ -76,6 +81,8 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	file := fs.String("figma-json", "", "saved GET /v1/files/:key/nodes response")
 	asJSON := fs.Bool("json", false, "print JSON")
 	refresh := fs.Bool("refresh", false, "ignore cached Figma nodes")
+	repo := fs.String("repo", ".", "repository whose design system the values are matched to")
+	expand := fs.Bool("expand", false, "also report layers inside component instances")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -89,12 +96,26 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}
-	elements, err := figma.Elements(resp, ids)
+	elements, err := figma.Elements(resp, ids, *expand)
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}
-	out := MatrixOutput{Schema: 1, Source: src, Elements: elements}
+	if st, err := os.Stat(*repo); err != nil || !st.IsDir() {
+		fmt.Fprintf(stderr, "plumb matrix: %s is not a directory\n", *repo)
+		return 2
+	}
+	rep, err := discover.Repo(*repo)
+	if err != nil {
+		fmt.Fprintln(stderr, "plumb:", err)
+		return 2
+	}
+	m := match.Build(elements, rep)
+	out := MatrixOutput{Schema: 1, Source: src, Discovery: rep.Summary, Situations: m.Situations,
+		Elements: m.Elements, Drift: m.Drift, DSCandidates: m.DSCandidates}
+	if out.Situations == nil {
+		out.Situations = []match.Situation{}
+	}
 	if *asJSON {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
@@ -137,26 +158,103 @@ func printText(w io.Writer, out MatrixOutput) {
 	if out.Source.Cache != "" {
 		fmt.Fprintf(w, "figma: %s %s (version %s, cache %s)\n", out.Source.FigmaKey, strings.Join(out.Source.Nodes, ","), out.Source.Version, out.Source.Cache)
 	}
+	platforms := []discover.Platform{}
+	seen := map[discover.Platform]bool{}
+	byPlatform := map[discover.Platform][]string{}
+	for _, s := range out.Situations {
+		if !seen[s.Platform] {
+			seen[s.Platform] = true
+			platforms = append(platforms, s.Platform)
+		}
+		byPlatform[s.Platform] = append(byPlatform[s.Platform], string(s.Category)+"="+s.Situation)
+	}
+	if len(platforms) == 0 {
+		fmt.Fprintln(w, "situation: no Android or iOS sources in the repo; values only")
+	}
+	for _, p := range platforms {
+		fmt.Fprintf(w, "situation %s: %s\n", p, strings.Join(byPlatform[p], "  "))
+	}
+	fmt.Fprintln(w)
+
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "element\tid\tkind\tprop\tvalue\tfigma name")
+	header := "element\tid\tprop\tfigma"
+	for _, p := range platforms {
+		header += "\t" + string(p)
+	}
+	fmt.Fprintln(tw, header)
+	var questions []string
 	for _, el := range out.Elements {
 		if len(el.Props) == 0 {
-			fmt.Fprintf(tw, "%s\t%s\t%s\t\t\t\n", el.Path, el.ID, el.Kind)
+			fmt.Fprintf(tw, "%s\t%s\t(%s)\t%s\n", el.Path, el.ID, el.Kind, strings.Repeat("\t", len(platforms)))
 			continue
 		}
 		for i, p := range el.Props {
-			path, id, kind := el.Path, el.ID, string(el.Kind)
+			path, id := el.Path, el.ID
 			if i > 0 {
-				path, id, kind = "", "", ""
+				path, id = "", ""
 			}
-			name := p.FigmaName
-			if name == "" && p.VariableID != "" {
-				name = "variable " + p.VariableID + " (name unavailable)"
+			figmaCell := p.Value
+			if p.FigmaName != "" {
+				figmaCell = p.FigmaName + " " + p.Value
+			} else if p.VariableID != "" {
+				figmaCell = p.Value + " (variable name unavailable)"
 			}
-			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", path, id, kind, p.Prop, p.Value, name)
+			line := fmt.Sprintf("%s\t%s\t%s\t%s", path, id, p.Prop.Prop, figmaCell)
+			for _, pl := range platforms {
+				ref := p.Refs[pl]
+				line += "\t" + refCell(ref)
+				if ref != nil && (ref.Match == match.OffScale || ref.Match == match.Ambiguous) {
+					questions = append(questions, fmt.Sprintf("%s %s %s = %s on %s: %s", el.Path, el.ID, p.Prop.Prop, p.Value, pl, question(ref)))
+				}
+			}
+			fmt.Fprintln(tw, line)
 		}
 	}
 	_ = tw.Flush()
+
+	if len(out.Drift) > 0 {
+		fmt.Fprintln(w, "\ndrift (same name, different value):")
+		for _, d := range out.Drift {
+			fmt.Fprintf(w, "  %s %s figma %s, %s %s = %s (%s:%d)\n", d.Category, d.FigmaName, d.FigmaValue, d.Platform, d.Token, d.CodeValue, d.File, d.Line)
+		}
+	}
+	if len(questions) > 0 {
+		fmt.Fprintln(w, "\nquestions:")
+		for _, q := range questions {
+			fmt.Fprintln(w, "  "+q)
+		}
+	}
+	if len(out.DSCandidates) > 0 {
+		fmt.Fprintln(w, "\nrepeated values with no design system (candidates):")
+		for _, c := range out.DSCandidates {
+			fmt.Fprintf(w, "  %s %s on %s\n", c.Category, c.Value, strings.Join(c.Nodes, ", "))
+		}
+	}
+}
+
+func refCell(ref *match.Ref) string {
+	switch {
+	case ref == nil:
+		return ""
+	case ref.Match == match.ByName || ref.Match == match.ByValue:
+		return ref.Token + " (" + ref.Match + ")"
+	default:
+		return ref.Match
+	}
+}
+
+func question(ref *match.Ref) string {
+	var c []string
+	for _, x := range ref.Candidates {
+		c = append(c, x.Token+" "+x.Value)
+	}
+	if ref.Match == match.OffScale {
+		if len(c) == 0 {
+			return "no token has this value"
+		}
+		return "no token has this value; nearest " + strings.Join(c, " | ")
+	}
+	return "several tokens fit: " + strings.Join(c, " | ")
 }
 
 func runDiscover(args []string, stdout, stderr io.Writer) int {

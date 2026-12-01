@@ -29,7 +29,7 @@ func golden(t *testing.T, name string, got []byte) {
 
 func TestMatrixText(t *testing.T) {
 	var out, errOut bytes.Buffer
-	if code := run([]string{"matrix", "--figma-json", "../../testdata/figma/card.json"}, &out, &errOut); code != 0 {
+	if code := run([]string{"matrix", "--figma-json", "../../testdata/figma/card.json", "--repo", "../../testdata/projects/basic"}, &out, &errOut); code != 0 {
 		t.Fatalf("exit %d: %s", code, errOut.String())
 	}
 	golden(t, "card.matrix.txt", out.Bytes())
@@ -37,7 +37,7 @@ func TestMatrixText(t *testing.T) {
 
 func TestMatrixJSON(t *testing.T) {
 	var out, errOut bytes.Buffer
-	if code := run([]string{"matrix", "--figma-json", "../../testdata/figma/card.json", "--json"}, &out, &errOut); code != 0 {
+	if code := run([]string{"matrix", "--figma-json", "../../testdata/figma/card.json", "--repo", "../../testdata/projects/basic", "--json"}, &out, &errOut); code != 0 {
 		t.Fatalf("exit %d: %s", code, errOut.String())
 	}
 	golden(t, "card.matrix.json", out.Bytes())

@@ -1,5 +1,9 @@
 {
   "schema": 1,
+  "platforms": [
+    "android",
+    "ios"
+  ],
   "tokens": [
     {
       "platform": "android",
@@ -34,6 +38,7 @@
       "name": "primary",
       "qualified": "LightColors.primary",
       "value": "#1A1A1AFF",
+      "alias_of": "Ink",
       "file": "android/ui/src/main/java/app/theme/Color.kt",
       "line": 10
     },
@@ -43,6 +48,7 @@
       "name": "surface",
       "qualified": "LightColors.surface",
       "value": "#F4F6F8FF",
+      "alias_of": "SurfaceRaised",
       "file": "android/ui/src/main/java/app/theme/Color.kt",
       "line": 11
     },
@@ -89,6 +95,7 @@
       "name": "screenEdge",
       "qualified": "Spacing.screenEdge",
       "value": "12",
+      "alias_of": "Spacing.md",
       "file": "android/ui/src/main/java/app/theme/Spacing.kt",
       "line": 6
     },
@@ -180,6 +187,7 @@
       "name": "accent",
       "qualified": "R.color.accent",
       "value": "#3366CCFF",
+      "alias_of": "R.color.brand_primary",
       "file": "android/ui/src/main/res/values/colors.xml",
       "line": 5
     },
@@ -253,6 +261,7 @@
       "name": "surfaceRaised",
       "qualified": "Color.surfaceRaised",
       "value": "#F4F6F8FF",
+      "alias_of": "Surface",
       "file": "ios/App/Theme/Theme.swift",
       "line": 11
     },
@@ -280,6 +289,7 @@
       "name": "edge",
       "qualified": "Spacing.edge",
       "value": "12",
+      "alias_of": "Spacing.md",
       "file": "ios/App/Theme/Theme.swift",
       "line": 18
     },
