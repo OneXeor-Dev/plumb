@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-01
+
+The check.
+
 ### Added
 
 - A Kotlin Multiplatform design system is an iOS token source too: tokens

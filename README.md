@@ -36,10 +36,10 @@ All commands take `--json`. `check` exits 1 when it finds a difference.
 
 ## Status
 
-v0.1.0. Install: download a binary from [Releases](https://github.com/OneXeor-Dev/plumb/releases), or `go install github.com/OneXeor-Dev/plumb/cmd/plumb@latest`.
+v0.2.0. Install: download a binary from [Releases](https://github.com/OneXeor-Dev/plumb/releases), or `go install github.com/OneXeor-Dev/plumb/cmd/plumb@latest`.
 
 - `plumb matrix --figma <key>:<node> --repo .` reads a Figma frame (REST with `FIGMA_TOKEN`, or `--figma-json` for a saved `nodes` response) and maps every value to the design-system token in your code for Android and iOS: by Figma style name first, by exact value otherwise. It states the design-system situation per category, lists drift (same name, different value), and asks instead of guessing when a value is off-scale or several tokens fit. `--expand` also reports layers inside component instances.
-- `plumb check --plan plan.json --repo .` (unreleased) checks code against the matrix. An element is tied to code by an anchor the caller fills (`"anchors": {"android": "ui/Card.kt#AccountCard"}`), or automatically when its text appears in exactly one place in code (literal or string resource). Rules: `WRONG_TOKEN`, `LITERAL`, `PARITY` (Android and iOS render different values), `PLAN_TOKEN` (a token chosen in the plan does not exist or has another value than Figma while an exact token exists). Whatever cannot be proven is reported as not checked, with the reason.
+- `plumb check --plan plan.json --repo .` checks code against the matrix. An element is tied to code by an anchor the caller fills (`"anchors": {"android": "ui/Card.kt#AccountCard"}`), or automatically when its text appears in exactly one place in code (literal or string resource). Rules: `WRONG_TOKEN`, `LITERAL`, `PARITY` (Android and iOS render different values), `PLAN_TOKEN` (a token chosen in the plan does not exist or has another value than Figma while an exact token exists). Whatever cannot be proven is reported as not checked, with the reason.
 - `plumb discover --repo .` lists the design system found in the code: text styles, colours, spacing and radius for Android (Compose, `colors.xml`, `dimens.xml`) and iOS (SwiftUI, asset-catalog colours, and a Kotlin Multiplatform design system used from Swift), with what could not be evaluated.
 
 Design: `docs/design/` (start with `architecture.md`), `docs/roadmap.md`, `docs/testing.md`, `docs/decisions.md`.
