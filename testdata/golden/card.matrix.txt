@@ -1,15 +1,35 @@
-element              id    kind       prop            value      figma name
-Screen/Card          1:10  container  padding_top     12         
-                                      padding_right   12         
-                                      padding_bottom  12         
-                                      padding_left    12         
-                                      gap             8          variable VariableID:1:2 (name unavailable)
-                                      radius          10         
-                                      fill            #F4F6F8FF  Surface/Raised
-Screen/Card/Title    1:12  text       type            16/24/600  Title/S
-                                      fill            #1A1A1A80  
-Screen/Card/Primary  1:20  component  component       Button     
-                                      radius          8          
-Screen/Card/Photo    1:30  image                                 
-Screen/Card/Chip     1:60  container  radius          4 4 0 0    
-                                      stroke          #000000FF  
+situation android: type=figma+code  colour=figma+code  spacing=code-only  radius=code-only
+situation ios: type=figma+code  colour=figma+code  spacing=code-only  radius=code-only
+
+element              id    prop            figma                          android                          ios
+Screen/Card          1:10  padding_top     12                             Spacing.md (value)               Spacing.md (value)
+                           padding_right   12                             Spacing.md (value)               Spacing.md (value)
+                           padding_bottom  12                             Spacing.md (value)               Spacing.md (value)
+                           padding_left    12                             Spacing.md (value)               Spacing.md (value)
+                           gap             8 (variable name unavailable)  Spacing.sm (value)               Spacing.sm (value)
+                           radius          10                             Shapes.card (value)              Radius.card (value)
+                           fill            Surface/Raised #F4F6F8FF       SurfaceRaised (name)             Color.surfaceRaised (name)
+Screen/Card/Title    1:12  type            Title/S 16/24/600              AppTypography.titleSmall (name)  Font.titleSmall (name)
+                           fill            #1A1A1A80                      off-scale                        off-scale
+Screen/Card/Action   1:14  type            Label/L 14/20/600              AppTypography.labelLarge (name)  off-scale
+                           fill            #3366CCFF                      R.color.brand_primary (value)    off-scale
+Screen/Card/Primary  1:20  component       Button                                                          
+                           radius          8                              off-scale                        off-scale
+Screen/Card/Photo    1:30  (image)                                                                         
+Screen/Card/Chip     1:60  radius          4 4 0 0                        off-scale                        off-scale
+                           stroke          #000000FF                      off-scale                        off-scale
+
+drift (same name, different value):
+  type Label/L figma 14/20/600, android AppTypography.labelLarge = 14/20/500 (android/ui/src/main/java/app/theme/Type.kt:7)
+
+questions:
+  Screen/Card/Title 1:12 fill = #1A1A1A80 on android: no token has this value
+  Screen/Card/Title 1:12 fill = #1A1A1A80 on ios: no token has this value
+  Screen/Card/Action 1:14 type = 14/20/600 on ios: no token has this value; nearest Font.titleSmall 16/-/600
+  Screen/Card/Action 1:14 fill = #3366CCFF on ios: no token has this value
+  Screen/Card/Primary 1:20 radius = 8 on android: no token has this value; nearest Shapes.chip 4 | Shapes.card 10
+  Screen/Card/Primary 1:20 radius = 8 on ios: no token has this value; nearest Radius.card 10
+  Screen/Card/Chip 1:60 radius = 4 4 0 0 on android: no token has this value
+  Screen/Card/Chip 1:60 radius = 4 4 0 0 on ios: no token has this value
+  Screen/Card/Chip 1:60 stroke = #000000FF on android: no token has this value
+  Screen/Card/Chip 1:60 stroke = #000000FF on ios: no token has this value

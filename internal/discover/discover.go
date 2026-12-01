@@ -43,6 +43,7 @@ type Token struct {
 	Qualified string   `json:"qualified"`
 	Value     string   `json:"value"`
 	Mode      string   `json:"mode,omitempty"` // "dark" for dark-scheme colours
+	AliasOf   string   `json:"alias_of,omitempty"`
 	File      string   `json:"file"`
 	Line      int      `json:"line"`
 
@@ -71,6 +72,7 @@ type Entry struct {
 
 // Report is everything discovery found.
 type Report struct {
+	Platforms  []Platform   `json:"platforms"` // platforms with source files in the repo
 	Tokens     []Token      `json:"tokens"`
 	Unresolved []Unresolved `json:"unresolved"`
 	Summary    []Entry      `json:"summary"`
@@ -90,9 +92,16 @@ func Repo(root string) (*Report, error) {
 		return nil, err
 	}
 	c := &collector{}
+	present := map[Platform]bool{}
 	for _, rel := range files {
 		if isTestSource(rel) {
 			continue
+		}
+		switch {
+		case strings.HasSuffix(rel, ".kt") || isValuesXML(rel):
+			present[Android] = true
+		case strings.HasSuffix(rel, ".swift"):
+			present[IOS] = true
 		}
 		path := filepath.Join(root, rel)
 		switch {
@@ -115,7 +124,16 @@ func Repo(root string) (*Report, error) {
 		}
 	}
 	c.resolveAliases()
-	return c.report(), nil
+	r := c.report()
+	for _, p := range []Platform{Android, IOS} {
+		if present[p] {
+			r.Platforms = append(r.Platforms, p)
+		}
+	}
+	if r.Platforms == nil {
+		r.Platforms = []Platform{}
+	}
+	return r, nil
 }
 
 // listFiles returns repo-relative paths: tracked and untracked-but-not-ignored
@@ -209,7 +227,7 @@ func (c *collector) resolveAliases() {
 				hits = same
 			}
 			if len(hits) == 1 {
-				t.Value, t.alias = hits[0].Value, ""
+				t.Value, t.AliasOf, t.alias = hits[0].Value, hits[0].Qualified, ""
 				if t.Category == "" || t.Category == Dimension {
 					t.Category = hits[0].Category
 				}

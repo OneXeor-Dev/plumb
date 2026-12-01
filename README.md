@@ -35,9 +35,8 @@ Both commands take `--json`. `plumb mcp` serves the same operations over MCP (st
 
 v0.1 in progress. Build: `go build ./cmd/plumb`.
 
-- `plumb matrix` reads a Figma frame (REST with `FIGMA_TOKEN`, or a saved `nodes` response via `--figma-json`) and prints every element with its exact values and Figma style names.
+- `plumb matrix --figma <key>:<node> --repo .` reads a Figma frame (REST with `FIGMA_TOKEN`, or `--figma-json` for a saved `nodes` response) and maps every value to the design-system token in your code for Android and iOS: by Figma style name first, by exact value otherwise. It states the design-system situation per category, lists drift (same name, different value), and asks instead of guessing when a value is off-scale or several tokens fit. `--expand` also reports layers inside component instances.
 - `plumb discover --repo .` lists the design system found in the code: text styles, colours, spacing and radius for Android (Compose, `colors.xml`, `dimens.xml`) and iOS (SwiftUI, asset-catalog colours), with what could not be evaluated.
-- Matching the two (the matrix with code names) comes next.
 
 Design: `docs/design/` (start with `architecture.md`), `docs/roadmap.md`, `docs/testing.md`, `docs/decisions.md`.
 

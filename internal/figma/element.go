@@ -41,14 +41,17 @@ type Prop struct {
 // order. Hidden layers and masks are skipped with their subtrees. A component
 // instance is reported as one element: what is inside it is drawn by the
 // component, not by the screen.
-func Elements(resp *NodesResponse, ids []string) ([]Element, error) {
+//
+// With expand, instances are walked into as well: a screen built from large
+// composite components has its values inside them.
+func Elements(resp *NodesResponse, ids []string, expand bool) ([]Element, error) {
 	var out []Element
 	for _, id := range ids {
 		entry, ok := resp.Nodes[id]
 		if !ok || entry == nil || entry.Document == nil {
 			return nil, fmt.Errorf("figma: node %s not found in the file", id)
 		}
-		w := walker{entry: entry}
+		w := walker{entry: entry, expand: expand}
 		w.walk(entry.Document, nil, true)
 		out = append(out, w.out...)
 	}
@@ -56,8 +59,9 @@ func Elements(resp *NodesResponse, ids []string) ([]Element, error) {
 }
 
 type walker struct {
-	entry *NodeEntry
-	out   []Element
+	entry  *NodeEntry
+	expand bool
+	out    []Element
 }
 
 func (w *walker) walk(n *Node, parents []string, root bool) {
@@ -70,7 +74,7 @@ func (w *walker) walk(n *Node, parents []string, root bool) {
 			w.out = append(w.out, el)
 		}
 	}
-	if n.Type == "INSTANCE" && !root {
+	if n.Type == "INSTANCE" && !root && !w.expand {
 		return
 	}
 	for _, c := range n.Children {
@@ -79,7 +83,7 @@ func (w *walker) walk(n *Node, parents []string, root bool) {
 }
 
 func (w *walker) element(n *Node, path []string) (Element, bool) {
-	el := Element{ID: n.ID, Path: strings.Join(path, "/")}
+	el := Element{ID: n.ID, Path: strings.Join(path, "/"), Props: []Prop{}}
 	switch {
 	case n.Type == "TEXT":
 		el.Kind = KindText
