@@ -30,11 +30,13 @@ Input is either `--figma <key>:<node>[,<node>…]` (or a Figma URL) with a token
 - **Variables endpoint 403** (any plan below Enterprise): recorded as `variables: unavailable (403)`; variable-bound properties are matched by value and each is marked `variable name unavailable` in the output. An import of a variables JSON exported by a Figma plugin is a later option.
 - **Walk:** skip invisible nodes and masks.
 - **Kind:**
-  - `TEXT` → text; a `TEXT` whose font is an icon font (family carries glyph names as ligatures) → icon.
-  - `INSTANCE` → component; its inner values are not expanded unless `--expand`, because the instance is drawn by a DS component.
+  - `TEXT` → text. A `TEXT` is an icon when its characters are all private-use code points (identity unknown), or one lower-case ligature name (`[a-z0-9_]+`) in a font whose family contains `icons` or `symbols` (identity = the characters).
+  - `INSTANCE` whose visible subtree is vector-only → icon; identity = the component set name, else the component name. Vector-only: every visible leaf is a shape (`VECTOR`, `BOOLEAN_OPERATION`, `ELLIPSE`, `LINE`, `STAR`, `REGULAR_POLYGON`, `RECTANGLE`), at least one is a vector, and there is no text, nested instance or image.
+  - Any other `INSTANCE` → component; its inner values are not expanded unless `--expand`, because the instance is drawn by a DS component.
+  - `VECTOR`/`BOOLEAN_OPERATION`, or a vector-only frame or group without auto-layout, outside an instance → icon with unknown identity: a layer name is not an icon name.
+  - An icon's shapes are not elements.
   - Frames with auto-layout or own fill/stroke/radius → container.
   - `IMAGE` fill → image.
-  - `VECTOR` without a component → icon with `identity: unknown`.
 - Layer structure is reported as a path only; plumb infers no roles (button, input) from names.
 
 ## Decisions

@@ -33,6 +33,9 @@ func (c *collector) swift(file, src string) {
 		case t.Kind == source.Ident && (t.Text == "struct" || t.Text == "enum" || t.Text == "class" || t.Text == "extension"):
 			if i+1 < len(toks) && toks[i+1].Kind == source.Ident {
 				pending, pendingType = toks[i+1].Text, true
+				if t.Text == "struct" && inTypeBodies(stack) && !privateBefore(toks, i) && conformsToView(toks, i+2) {
+					c.add(Token{Platform: IOS, Category: Component, Name: pending, Qualified: pending, File: file, Line: t.Line})
+				}
 			}
 		case t.Is("func") || t.Is("init"):
 			pending, pendingType = "", false
@@ -47,6 +50,20 @@ func (c *collector) swift(file, src string) {
 			i = c.swiftDecl(file, toks, i, names(stack))
 		}
 	}
+}
+
+// conformsToView reports `: ... View ... {` after a struct name: a SwiftUI
+// view. Preview providers conform to PreviewProvider, not View.
+func conformsToView(toks []source.Token, j int) bool {
+	if j >= len(toks) || !toks[j].Is(":") {
+		return false
+	}
+	for k := j + 1; k < len(toks) && !toks[k].Is("{"); k++ {
+		if toks[k].Is("View") {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *collector) swiftDecl(file string, toks []source.Token, i int, scopes []string) int {

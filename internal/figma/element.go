@@ -17,6 +17,7 @@ const (
 	KindContainer Kind = "container"
 	KindComponent Kind = "component"
 	KindImage     Kind = "image"
+	KindIcon      Kind = "icon"
 )
 
 // Element is one Figma layer plumb reports, with its exact values.
@@ -73,6 +74,9 @@ func (w *walker) walk(n *Node, parents []string, root bool) {
 	if !root {
 		if el, ok := w.element(n, path); ok {
 			w.out = append(w.out, el)
+			if el.Kind == KindIcon {
+				return // an icon is one picture, its shapes are not elements
+			}
 		}
 	}
 	if n.Type == "INSTANCE" && !root && !w.expand {
@@ -87,13 +91,27 @@ func (w *walker) element(n *Node, path []string) (Element, bool) {
 	el := Element{ID: n.ID, Path: strings.Join(path, "/"), Props: []Prop{}}
 	switch {
 	case n.Type == "TEXT":
+		if name, ok := glyph(n); ok {
+			el.Kind = KindIcon
+			if name != "" {
+				el.Props = append(el.Props, Prop{Prop: "icon", Value: name})
+			}
+			break
+		}
 		el.Kind = KindText
 		el.Text = n.Characters
 		el.Props = append(el.Props, w.textProps(n)...)
+	case n.Type == "INSTANCE" && vectorOnly(n):
+		el.Kind = KindIcon
+		el.Props = append(el.Props, Prop{Prop: "icon", Value: w.componentProp(n).Value})
 	case n.Type == "INSTANCE":
 		el.Kind = KindComponent
 		el.Props = append(el.Props, w.componentProp(n))
 		el.Props = append(el.Props, w.boxProps(n)...)
+	case isVector(n.Type) || ((n.Type == "FRAME" || n.Type == "GROUP") && (n.LayoutMode == "" || n.LayoutMode == "NONE") && vectorOnly(n)):
+		// A drawing that is not a component instance has no identity: its
+		// layer name is not an icon name.
+		el.Kind = KindIcon
 	case hasImageFill(n):
 		el.Kind = KindImage
 	default:
@@ -195,6 +213,78 @@ func radius(n *Node) (string, bool) {
 		return canon.Num(*n.CornerRadius), true
 	}
 	return "", false
+}
+
+func isVector(t string) bool { return t == "VECTOR" || t == "BOOLEAN_OPERATION" }
+
+// vectorOnly reports a node whose visible subtree is drawn by shapes only,
+// with at least one vector: no text, no nested instance, no image. That is
+// what an icon is, whatever its size or name.
+func vectorOnly(n *Node) bool {
+	vectors := 0
+	var ok func(n *Node, root bool) bool
+	ok = func(n *Node, root bool) bool {
+		if !n.visible() {
+			return true
+		}
+		if hasImageFill(n) {
+			return false
+		}
+		switch n.Type {
+		case "VECTOR", "BOOLEAN_OPERATION":
+			vectors++
+			return true
+		case "ELLIPSE", "LINE", "STAR", "REGULAR_POLYGON", "RECTANGLE":
+			return true
+		case "FRAME", "GROUP", "COMPONENT":
+		case "INSTANCE":
+			if !root {
+				return false
+			}
+		default:
+			return false
+		}
+		for _, c := range n.Children {
+			if !ok(c, false) {
+				return false
+			}
+		}
+		return true
+	}
+	return ok(n, true) && vectors > 0
+}
+
+// glyph reports a text node that draws an icon: characters that are all
+// private-use code points (identity unknown), or one lower-case ligature
+// name set in an icon font (a family named with "icons" or "symbols", as
+// the platform icon fonts are), whose name is the identity.
+func glyph(n *Node) (string, bool) {
+	chars := n.Characters
+	if chars == "" {
+		return "", false
+	}
+	private := true
+	for _, r := range chars {
+		if !(r >= 0xE000 && r <= 0xF8FF) && !(r >= 0xF0000 && r <= 0x10FFFD) {
+			private = false
+		}
+	}
+	if private {
+		return "", true
+	}
+	family := ""
+	if n.Style != nil {
+		family = strings.ToLower(n.Style.FontFamily)
+	}
+	if !strings.Contains(family, "icons") && !strings.Contains(family, "symbols") {
+		return "", false
+	}
+	for _, r := range chars {
+		if !(r >= 'a' && r <= 'z') && !(r >= '0' && r <= '9') && r != '_' {
+			return "", false
+		}
+	}
+	return chars, true
 }
 
 func hasImageFill(n *Node) bool {

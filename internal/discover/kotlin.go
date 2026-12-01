@@ -2,6 +2,7 @@ package discover
 
 import (
 	"strings"
+	"unicode"
 
 	"github.com/OneXeor-Dev/plumb/internal/canon"
 	"github.com/OneXeor-Dev/plumb/internal/source"
@@ -36,10 +37,21 @@ func (c *collector) kotlin(file, src string) {
 	var stack []scope
 	pending := ""
 	pendingType := false
+	var annotations []string
 	for i := 0; i < len(toks); i++ {
 		t := toks[i]
 		switch {
+		case t.Is("@") && i+1 < len(toks) && toks[i+1].Kind == source.Ident:
+			annotations = append(annotations, toks[i+1].Text)
+			i++
+			if i+1 < len(toks) && toks[i+1].Is("(") && toks[i+1].Line == toks[i].Line {
+				if end := source.Matching(toks, i+1); end > 0 {
+					i = end
+				}
+			}
+			continue
 		case t.Kind == source.Ident && (t.Text == "object" || t.Text == "class" || t.Text == "interface"):
+			annotations = nil
 			if i+1 < len(toks) && toks[i+1].Kind == source.Ident {
 				pending, pendingType = toks[i+1].Text, true
 			} else if t.Text == "object" { // companion object
@@ -49,8 +61,11 @@ func (c *collector) kotlin(file, src string) {
 			pending, pendingType = "", false
 			if inTypeBodies(stack) && !privateBefore(toks, i) {
 				c.kotlinFactory(file, toks, i, names(stack))
+				c.composable(file, toks, i, annotations)
 			}
+			annotations = nil
 		case t.Is("{"):
+			annotations = nil
 			stack = append(stack, scope{name: pending, typ: pendingType})
 			pending, pendingType = "", false
 		case t.Is("}"):
@@ -58,9 +73,47 @@ func (c *collector) kotlin(file, src string) {
 				stack = stack[:len(stack)-1]
 			}
 		case (t.Is("val") || t.Is("var")) && inTypeBodies(stack) && !privateBefore(toks, i):
+			annotations = nil
 			i = c.kotlinDecl(file, toks, i, names(stack))
 		}
 	}
+}
+
+// composable records `@Composable fun Name(` (or `fun Receiver.Name(`) as
+// a component when the name starts upper-case, as composables that draw UI
+// are named. Previews (an annotation whose name starts with "Preview") are
+// samples, not components.
+func (c *collector) composable(file string, toks []source.Token, i int, annotations []string) {
+	composable := false
+	for _, a := range annotations {
+		if strings.HasPrefix(a, "Preview") {
+			return
+		}
+		if a == "Composable" {
+			composable = true
+		}
+	}
+	if !composable {
+		return
+	}
+	j := i + 1
+	if j < len(toks) && toks[j].Is("<") {
+		for j < len(toks) && !toks[j].Is(">") {
+			j++
+		}
+		j++
+	}
+	for j+2 < len(toks) && toks[j].Kind == source.Ident && toks[j+1].Is(".") {
+		j += 2 // extension receiver
+	}
+	if j+1 >= len(toks) || toks[j].Kind != source.Ident || !toks[j+1].Is("(") {
+		return
+	}
+	name := toks[j].Text
+	if r := []rune(name); !unicode.IsUpper(r[0]) {
+		return
+	}
+	c.add(Token{Platform: Android, Category: Component, Name: name, Qualified: name, File: file, Line: toks[j].Line})
 }
 
 // privateBefore reports a `private` modifier among the tokens on the same
