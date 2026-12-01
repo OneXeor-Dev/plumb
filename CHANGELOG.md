@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Kotlin Multiplatform design system is an iOS token source too: tokens
+  declared in `commonMain` count for iOS when Swift code references the
+  object, factory function or `<File>Kt` class that holds them.
+
 ## [0.1.0] — 2026-12-01
 
 First release: the matrix.

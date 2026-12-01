@@ -14,7 +14,7 @@ Output is a `TokenSet`: tokens `{category, name, qualifiedName, value, file, lin
 | Compose | component | `@Composable fun Name(` (public/internal) |
 | Compose | icon | `res/drawable*/*.xml` vectors |
 | Android resources | colour, spacing, radius | `res/values*/colors.xml` `<color name>`, `res/values*/dimens.xml` `<dimen name>` (`dp`; category by the same word rule); qualifiers such as `values-night` kept as modes |
-| Kotlin Multiplatform DS | all | a shared module's `commonMain` declarations count for Android, and also for iOS when Swift code in the repo references that module's symbols (v0.2) |
+| Kotlin Multiplatform DS | all | declarations in a `commonMain` source set count for Android, and also for iOS when Swift code in the repo references the declaration that holds them (the object or factory function, or `<File>Kt` for a top-level declaration) |
 | SwiftUI | type | `static let name = Font.system(size:weight:)` / `.custom(_, size:)` in `extension Font` or enum/struct |
 | SwiftUI | colour | `static let name = Color(...)` (hex/RGB literals), `.xcassets/**/*.colorset/Contents.json` |
 | SwiftUI | spacing, radius | `static let name: CGFloat = N` in enum/struct, same category rule |
