@@ -1,0 +1,763 @@
+{
+  "schema": 1,
+  "source": {
+    "nodes": [
+      "1:1"
+    ],
+    "version": "100"
+  },
+  "discovery": [
+    {
+      "platform": "android",
+      "category": "type",
+      "status": "found",
+      "count": 3,
+      "files": [
+        "android/ui/src/main/java/app/theme/Theme.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "android/ui/src/main/java/app/theme/Theme.kt",
+        "android/ui/src/main/res/values/colors.xml"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "android/ui/src/main/java/app/theme/Theme.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "android/ui/src/main/java/app/theme/Theme.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    }
+  ],
+  "situations": [
+    {
+      "platform": "android",
+      "category": "type",
+      "situation": "figma+code"
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "situation": "figma+code"
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "situation": "code-only"
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "situation": "code-only"
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "situation": "figma+code"
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "situation": "figma+code"
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "situation": "code-only"
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "situation": "code-only"
+    }
+  ],
+  "elements": [
+    {
+      "id": "1:10",
+      "path": "Screen/Card",
+      "kind": "container",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/screen/AccountCard.kt#AccountCard",
+        "ios": "ios/App/AccountCard.swift#AccountCard"
+      },
+      "props": [
+        {
+          "prop": "padding_top",
+          "value": "12",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 5
+            },
+            "ios": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 14
+            }
+          }
+        },
+        {
+          "prop": "padding_right",
+          "value": "12",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 5
+            },
+            "ios": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 14
+            }
+          }
+        },
+        {
+          "prop": "padding_bottom",
+          "value": "12",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 5
+            },
+            "ios": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 14
+            }
+          }
+        },
+        {
+          "prop": "padding_left",
+          "value": "12",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 5
+            },
+            "ios": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 14
+            }
+          }
+        },
+        {
+          "prop": "gap",
+          "value": "8",
+          "variable_id": "VariableID:1:2",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.sm",
+              "value": "8",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 4
+            },
+            "ios": {
+              "match": "value",
+              "token": "Spacing.sm",
+              "value": "8",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 13
+            }
+          }
+        },
+        {
+          "prop": "radius",
+          "value": "10",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Shapes.card",
+              "value": "10",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 9
+            },
+            "ios": {
+              "match": "value",
+              "token": "Radius.card",
+              "value": "10",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 18
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#F4F6F8FF",
+          "figma_name": "Surface/Raised",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "SurfaceRaised",
+              "value": "#F4F6F8FF",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 12
+            },
+            "ios": {
+              "match": "name",
+              "token": "Color.surfaceRaised",
+              "value": "#F4F6F8FF",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1:12",
+      "path": "Screen/Card/Title",
+      "kind": "text",
+      "text": "Account",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/screen/AccountCard.kt:14 (text)",
+        "ios": "ios/App/AccountCard.swift:6 (text)"
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "16/24/600",
+          "figma_name": "Title/S",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "AppTypography.titleSmall",
+              "value": "16/24/600",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 15
+            },
+            "ios": {
+              "match": "name",
+              "token": "Font.titleSmall",
+              "value": "16/-/600",
+              "file": "ios/App/Theme/Theme.swift",
+              "line": 4
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#1A1A1A80",
+          "refs": {
+            "android": {
+              "match": "off-scale"
+            },
+            "ios": {
+              "match": "off-scale"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1:14",
+      "path": "Screen/Card/Action",
+      "kind": "text",
+      "text": "Edit",
+      "anchors": {
+        "android": "android/ui/src/main/java/app/screen/AccountCard.kt:16 (text)",
+        "ios": "ios/App/AccountCard.swift:10 (text)"
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "14/20/600",
+          "figma_name": "Label/L",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "AppTypography.labelLarge",
+              "value": "14/20/500",
+              "file": "android/ui/src/main/java/app/theme/Theme.kt",
+              "line": 17
+            },
+            "ios": {
+              "match": "off-scale",
+              "candidates": [
+                {
+                  "token": "Font.titleSmall",
+                  "value": "16/-/600",
+                  "file": "ios/App/Theme/Theme.swift",
+                  "line": 4
+                }
+              ]
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#3366CCFF",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "R.color.brand_primary",
+              "value": "#3366CCFF",
+              "file": "android/ui/src/main/res/values/colors.xml",
+              "line": 3
+            },
+            "ios": {
+              "match": "off-scale"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1:20",
+      "path": "Screen/Card/Primary",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Button"
+        },
+        {
+          "prop": "radius",
+          "value": "8",
+          "refs": {
+            "android": {
+              "match": "off-scale",
+              "candidates": [
+                {
+                  "token": "Shapes.card",
+                  "value": "10",
+                  "file": "android/ui/src/main/java/app/theme/Theme.kt",
+                  "line": 9
+                }
+              ]
+            },
+            "ios": {
+              "match": "off-scale",
+              "candidates": [
+                {
+                  "token": "Radius.card",
+                  "value": "10",
+                  "file": "ios/App/Theme/Theme.swift",
+                  "line": 18
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1:30",
+      "path": "Screen/Card/Photo",
+      "kind": "image",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": []
+    },
+    {
+      "id": "1:60",
+      "path": "Screen/Card/Chip",
+      "kind": "container",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "radius",
+          "value": "4 4 0 0",
+          "refs": {
+            "android": {
+              "match": "off-scale"
+            },
+            "ios": {
+              "match": "off-scale"
+            }
+          }
+        },
+        {
+          "prop": "stroke",
+          "value": "#000000FF",
+          "refs": {
+            "android": {
+              "match": "off-scale"
+            },
+            "ios": {
+              "match": "off-scale"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "drift": [
+    {
+      "category": "type",
+      "figma_name": "Label/L",
+      "figma_value": "14/20/600",
+      "platform": "android",
+      "token": "AppTypography.labelLarge",
+      "code_value": "14/20/500",
+      "file": "android/ui/src/main/java/app/theme/Theme.kt",
+      "line": 17
+    }
+  ],
+  "ds_candidates": [],
+  "findings": [
+    {
+      "rule": "LITERAL",
+      "element_id": "1:10",
+      "path": "Screen/Card",
+      "prop": "padding",
+      "platform": "ios",
+      "expected": {
+        "token": "Spacing.md",
+        "value": "12"
+      },
+      "actual": {
+        "value": "16",
+        "file": "ios/App/AccountCard.swift",
+        "line": 13
+      },
+      "message": "uses the literal 16, expected Spacing.md (12)"
+    },
+    {
+      "rule": "LITERAL",
+      "element_id": "1:10",
+      "path": "Screen/Card",
+      "prop": "gap",
+      "platform": "android",
+      "expected": {
+        "token": "Spacing.sm",
+        "value": "8"
+      },
+      "actual": {
+        "value": "8",
+        "file": "android/ui/src/main/java/app/screen/AccountCard.kt",
+        "line": 11
+      },
+      "message": "uses the literal 8, expected Spacing.sm (8)"
+    },
+    {
+      "rule": "WRONG_TOKEN",
+      "element_id": "1:12",
+      "path": "Screen/Card/Title",
+      "prop": "type",
+      "platform": "android",
+      "expected": {
+        "token": "AppTypography.titleSmall",
+        "value": "16/24/600",
+        "figma_name": "Title/S"
+      },
+      "actual": {
+        "token": "AppTypography.bodyMedium",
+        "value": "14/20/400",
+        "file": "android/ui/src/main/java/app/screen/AccountCard.kt",
+        "line": 14
+      },
+      "message": "uses AppTypography.bodyMedium (14/20/400), expected AppTypography.titleSmall (16/24/600)"
+    },
+    {
+      "rule": "PARITY",
+      "element_id": "1:14",
+      "path": "Screen/Card/Action",
+      "prop": "type",
+      "platform": "ios",
+      "expected": {
+        "value": "14/20/500"
+      },
+      "actual": {
+        "value": "16/-/600",
+        "file": "ios/App/AccountCard.swift",
+        "line": 10
+      },
+      "message": "Android uses 14/20/500, iOS uses 16/-/600"
+    }
+  ],
+  "checks": [
+    {
+      "element_id": "1:10",
+      "prop": "padding_top",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_top",
+      "platform": "ios",
+      "state": "finding"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_right",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_right",
+      "platform": "ios",
+      "state": "finding"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_bottom",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_bottom",
+      "platform": "ios",
+      "state": "finding"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_left",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "padding_left",
+      "platform": "ios",
+      "state": "finding"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "gap",
+      "platform": "android",
+      "state": "finding"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "gap",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "radius",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "radius",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "fill",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:10",
+      "prop": "fill",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:12",
+      "prop": "type",
+      "platform": "android",
+      "state": "finding"
+    },
+    {
+      "element_id": "1:12",
+      "prop": "type",
+      "platform": "ios",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:12",
+      "prop": "fill",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "no text colour set in the anchored code"
+    },
+    {
+      "element_id": "1:12",
+      "prop": "fill",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "no token has the Figma value #1A1A1A80"
+    },
+    {
+      "element_id": "1:14",
+      "prop": "type",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:14",
+      "prop": "type",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "no token has the Figma value 14/20/600"
+    },
+    {
+      "element_id": "1:14",
+      "prop": "fill",
+      "platform": "android",
+      "state": "ok"
+    },
+    {
+      "element_id": "1:14",
+      "prop": "fill",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "no text colour set in the anchored code"
+    },
+    {
+      "element_id": "1:20",
+      "prop": "component",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "property not checked in this version"
+    },
+    {
+      "element_id": "1:20",
+      "prop": "component",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "property not checked in this version"
+    },
+    {
+      "element_id": "1:20",
+      "prop": "radius",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "1:20",
+      "prop": "radius",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "1:60",
+      "prop": "radius",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "1:60",
+      "prop": "radius",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "1:60",
+      "prop": "stroke",
+      "platform": "android",
+      "state": "not-checked",
+      "reason": "unanchored"
+    },
+    {
+      "element_id": "1:60",
+      "prop": "stroke",
+      "platform": "ios",
+      "state": "not-checked",
+      "reason": "unanchored"
+    }
+  ],
+  "summary": {
+    "elements": 6,
+    "ok": 0,
+    "findings": 3,
+    "not_checked": 3
+  }
+}

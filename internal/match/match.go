@@ -48,18 +48,24 @@ type Candidate struct {
 	Line  int    `json:"line"`
 }
 
-// Prop is a Figma property with its code refs.
+// Prop is a Figma property with its code refs. Plan is filled by the caller
+// in a plan file: the token chosen per platform where it differs from the
+// matched one or none was matched.
 type Prop struct {
 	figma.Prop
-	Refs map[discover.Platform]*Ref `json:"refs,omitempty"`
+	Refs map[discover.Platform]*Ref   `json:"refs,omitempty"`
+	Plan map[discover.Platform]string `json:"plan,omitempty"`
 }
 
-// Element is a Figma element with matched props.
+// Element is a Figma element with matched props. Anchors tie it to code
+// ("path/File.kt#Symbol"); matrix emits them empty for the caller to fill.
 type Element struct {
-	ID    string     `json:"id"`
-	Path  string     `json:"path"`
-	Kind  figma.Kind `json:"kind"`
-	Props []Prop     `json:"props"`
+	ID      string                       `json:"id"`
+	Path    string                       `json:"path"`
+	Kind    figma.Kind                   `json:"kind"`
+	Text    string                       `json:"text,omitempty"`
+	Anchors map[discover.Platform]string `json:"anchors"`
+	Props   []Prop                       `json:"props"`
 }
 
 // Situation is the DS situation of one platform and category.
@@ -129,7 +135,7 @@ func Build(elements []figma.Element, rep *discover.Report) *Matrix {
 	for _, pl := range rep.Platforms {
 		situation[pl] = map[discover.Category]string{}
 		for _, cat := range categories {
-			hasCode := len(tokens(rep, pl, cat)) > 0
+			hasCode := len(Tokens(rep, pl, cat)) > 0
 			s := Nowhere
 			switch {
 			case named[cat] && hasCode:
@@ -147,14 +153,17 @@ func Build(elements []figma.Element, rep *discover.Report) *Matrix {
 	repeated := map[discover.Category]map[string][]string{}
 	driftSeen := map[string]bool{}
 	for _, el := range elements {
-		out := Element{ID: el.ID, Path: el.Path, Kind: el.Kind, Props: []Prop{}}
+		out := Element{ID: el.ID, Path: el.Path, Kind: el.Kind, Text: el.Text, Anchors: map[discover.Platform]string{}, Props: []Prop{}}
+		for _, pl := range rep.Platforms {
+			out.Anchors[pl] = ""
+		}
 		for _, p := range el.Props {
 			mp := Prop{Prop: p}
 			cat := Category(p.Prop)
 			if cat != "" {
 				mp.Refs = map[discover.Platform]*Ref{}
 				for _, pl := range rep.Platforms {
-					ref, drift := resolve(p, cat, tokens(rep, pl, cat))
+					ref, drift := resolve(p, cat, Tokens(rep, pl, cat))
 					mp.Refs[pl] = ref
 					if drift != nil {
 						drift.Platform = pl
@@ -211,13 +220,13 @@ func appendOnce(list []string, id string) []string {
 	return append(list, id)
 }
 
-// tokens returns the light-mode tokens of a category on a platform. Lengths
+// Tokens returns the light-mode tokens of a category on a platform. Lengths
 // whose declaration does not say spacing or radius (dimension) are eligible
 // for both.
 //
 // The same token declared identically in parallel source sets (one per
 // build variant) is one token, not two candidates.
-func tokens(rep *discover.Report, pl discover.Platform, cat discover.Category) []discover.Token {
+func Tokens(rep *discover.Report, pl discover.Platform, cat discover.Category) []discover.Token {
 	var out []discover.Token
 	seen := map[string]bool{}
 	for _, t := range rep.Tokens {
@@ -242,7 +251,7 @@ func resolve(p figma.Prop, cat discover.Category, toks []discover.Token) (*Ref, 
 		if hits := byName(p.FigmaName, toks); len(hits) == 1 {
 			t := hits[0]
 			ref := &Ref{Match: ByName, Token: t.Qualified, Value: t.Value, File: t.File, Line: t.Line}
-			if !sameValue(cat, p.Value, t.Value) {
+			if !SameValue(cat, p.Value, t.Value) {
 				return ref, &Drift{Category: cat, FigmaName: p.FigmaName, FigmaValue: p.Value, Token: t.Qualified, CodeValue: t.Value, File: t.File, Line: t.Line}
 			}
 			return ref, nil
@@ -255,7 +264,7 @@ func resolve(p figma.Prop, cat discover.Category, toks []discover.Token) (*Ref, 
 	}
 	var hits []discover.Token
 	for _, t := range toks {
-		if sameValue(cat, p.Value, t.Value) {
+		if SameValue(cat, p.Value, t.Value) {
 			hits = append(hits, t)
 		}
 	}
@@ -319,9 +328,9 @@ func candidates(toks []discover.Token) []Candidate {
 	return out
 }
 
-// sameValue compares canonical values. Type compares only the parts both
+// SameValue compares canonical values. Type compares only the parts both
 // sides state (SwiftUI fonts have no line height).
-func sameValue(cat discover.Category, figmaValue, codeValue string) bool {
+func SameValue(cat discover.Category, figmaValue, codeValue string) bool {
 	if cat != discover.Type {
 		return figmaValue == codeValue
 	}

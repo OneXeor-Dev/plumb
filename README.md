@@ -6,7 +6,7 @@ plumb keeps mobile UI code true to a Figma design. Before you write code it turn
 
 ```
 plumb matrix --figma <file-key>:<node-id> --repo .      # before code
-plumb check  --matrix matrix.json --repo .              # after code
+plumb check  --plan plan.json --repo .                  # after code
 ```
 
 `matrix` (synthetic example):
@@ -21,22 +21,26 @@ Card        1:10   rad   10                 —                       —       
 drift: Surface/Raised  figma #F4F6F8  android #F4F6F8  ios #F2F6F8 (Colors.swift:14)
 ```
 
-`check`:
+`check` (plan = the matrix JSON with anchors filled; synthetic example):
 
 ```
-WRONG_TOKEN  Card/Title (1:12) expects typography.titleSmall [Title/S 16/24/600]
-             CardView.kt:31 uses typography.labelLarge [16/24/500]
-1 finding, 3 elements checked, 1 unanchored (not checked)
+elements 6: ok 0, with findings 3, not checked 3
+
+findings:
+  LITERAL Screen/Card 1:10 padding ios: uses the literal 16, expected Spacing.md (12) (ios/App/AccountCard.swift:13)
+  WRONG_TOKEN Screen/Card/Title 1:12 type android: uses AppTypography.bodyMedium (14/20/400), expected AppTypography.titleSmall (16/24/600) (AccountCard.kt:14)
+  PARITY Screen/Card/Action 1:14 type ios: Android uses 14/20/500, iOS uses 16/-/600 (ios/App/AccountCard.swift:10)
 ```
 
-Both commands take `--json`. `plumb mcp` serves the same operations over MCP (stdio).
+All commands take `--json`. `check` exits 1 when it finds a difference.
 
 ## Status
 
 v0.1.0. Install: download a binary from [Releases](https://github.com/OneXeor-Dev/plumb/releases), or `go install github.com/OneXeor-Dev/plumb/cmd/plumb@latest`.
 
 - `plumb matrix --figma <key>:<node> --repo .` reads a Figma frame (REST with `FIGMA_TOKEN`, or `--figma-json` for a saved `nodes` response) and maps every value to the design-system token in your code for Android and iOS: by Figma style name first, by exact value otherwise. It states the design-system situation per category, lists drift (same name, different value), and asks instead of guessing when a value is off-scale or several tokens fit. `--expand` also reports layers inside component instances.
-- `plumb discover --repo .` lists the design system found in the code: text styles, colours, spacing and radius for Android (Compose, `colors.xml`, `dimens.xml`) and iOS (SwiftUI, asset-catalog colours), with what could not be evaluated.
+- `plumb check --plan plan.json --repo .` (unreleased) checks code against the matrix. An element is tied to code by an anchor the caller fills (`"anchors": {"android": "ui/Card.kt#AccountCard"}`), or automatically when its text appears in exactly one place in code (literal or string resource). Rules: `WRONG_TOKEN`, `LITERAL`, `PARITY` (Android and iOS render different values), `PLAN_TOKEN` (a token chosen in the plan does not exist or has another value than Figma while an exact token exists). Whatever cannot be proven is reported as not checked, with the reason.
+- `plumb discover --repo .` lists the design system found in the code: text styles, colours, spacing and radius for Android (Compose, `colors.xml`, `dimens.xml`) and iOS (SwiftUI, asset-catalog colours, and a Kotlin Multiplatform design system used from Swift), with what could not be evaluated.
 
 Design: `docs/design/` (start with `architecture.md`), `docs/roadmap.md`, `docs/testing.md`, `docs/decisions.md`.
 

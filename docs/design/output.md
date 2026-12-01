@@ -15,19 +15,21 @@ Top level (`--json`), `schema: 1`:
 | `drift` | `[Drift]` | see situations.md |
 | `ds_candidates` | `[{category, value, nodes[]}]` | |
 | `findings` | `[Finding]` | `check` only |
-| `summary` | `{elements, ok, findings, not_checked}` | `check` only |
+| `checks` | `[{element_id, prop, platform, state, reason?}]` | `check` only; state `ok`/`finding`/`not-checked` |
+| `summary` | `{elements, ok, findings, not_checked}` | `check` only; elements by final state |
 
 `Element`:
 
 | Field | Notes |
 |---|---|
 | `id`, `path`, `kind` | Figma node id, layer path, `text`/`container`/`icon`/`image`/`component` |
-| `props[]` | `{prop, value, figma_name?, android: Ref, ios: Ref}`; prop ∈ `type`, `fill`, `stroke`, `padding`, `gap`, `radius`, `icon`, `component` |
-| `anchors` | `{android?, ios?}` as `path#Symbol` |
+| `text` | characters of a text element |
+| `props[]` | `{prop, value, figma_name?, variable_id?, refs: {android?: Ref, ios?: Ref}, plan?: {android?, ios?}}`; prop ∈ `type`, `fill`, `stroke`, `padding_top/right/bottom/left`, `gap`, `radius`, `component`; `plan` is written by the caller: the token to use on that platform |
+| `anchors` | `{android, ios}`: empty from `matrix`; the caller writes `path#Symbol`; `check` output shows the anchor used, `file:line (text)` when derived from the text |
 
 `Ref`: `{match, token?, value?, file?, line?, candidates[]?}`.
 
-`Finding`: `{rule, element_id, prop, platform, expected: {token?, value, figma_name?}, actual: {token?, value, file, line}, message}`.
+`Finding`: `{rule, element_id, path, prop, platform, expected: {token?, value, figma_name?, candidates?}, actual: {token?, value?, file?, line?}, message}`. Several padding sides wrong through one usage are one finding on `padding`.
 
 Text output: a situation line, the element table, drift, then questions (off-scale, ambiguous). Sorting is stable (frame order, then prop) so outputs diff cleanly.
 

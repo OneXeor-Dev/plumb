@@ -24,6 +24,7 @@ type Element struct {
 	ID    string `json:"id"`
 	Path  string `json:"path"`
 	Kind  Kind   `json:"kind"`
+	Text  string `json:"text,omitempty"` // characters of a text element
 	Props []Prop `json:"props"`
 }
 
@@ -87,6 +88,7 @@ func (w *walker) element(n *Node, path []string) (Element, bool) {
 	switch {
 	case n.Type == "TEXT":
 		el.Kind = KindText
+		el.Text = n.Characters
 		el.Props = append(el.Props, w.textProps(n)...)
 	case n.Type == "INSTANCE":
 		el.Kind = KindComponent
