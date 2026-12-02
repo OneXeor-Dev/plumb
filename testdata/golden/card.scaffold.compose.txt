@@ -1,0 +1,14 @@
+// Theme from Figma styles, printed by plumb scaffold. Review before use.
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+object FigmaColors {
+    val surfaceRaised = Color(0xFFF4F6F8) // Surface/Raised
+}
+
+object FigmaTypography {
+    val labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight(600)) // Label/L
+    val titleSmall = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight(600)) // Title/S
+}

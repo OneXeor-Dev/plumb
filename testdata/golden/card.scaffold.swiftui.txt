@@ -1,0 +1,11 @@
+// Theme from Figma styles, printed by plumb scaffold. Review before use.
+import SwiftUI
+
+extension Color {
+    static let surfaceRaised = Color(red: 0.957, green: 0.965, blue: 0.973, opacity: 1.000) // Surface/Raised
+}
+
+extension Font {
+    static let labelLarge = Font.system(size: 14, weight: .semibold) // Label/L, line height 20
+    static let titleSmall = Font.system(size: 16, weight: .semibold) // Title/S, line height 24
+}

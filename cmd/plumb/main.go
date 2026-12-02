@@ -27,6 +27,7 @@ Usage:
   plumb check --plan <file> [--repo <dir>] [--json]
   plumb discover [--repo <dir>] [--json]
   plumb mcp          (MCP server over stdio: plumb_matrix, plumb_check, plumb_discover)
+  plumb scaffold --platform compose|swiftui (--figma <ref> | --figma-json <file>) [--expand]
   plumb version
 
 A plan is the JSON of plumb matrix with anchors filled ("path/File.kt#Symbol")
@@ -61,6 +62,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runDiscover(args[1:], stdout, stderr)
 	case "mcp":
 		return runMCP(args[1:], os.Stdin, stdout, stderr)
+	case "scaffold":
+		return runScaffold(args[1:], stdout, stderr)
 	case "version", "--version":
 		fmt.Fprintln(stdout, version)
 		return 0

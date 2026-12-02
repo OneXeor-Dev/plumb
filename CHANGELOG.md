@@ -13,6 +13,10 @@ All notable changes are documented here. The format follows
   `--json`, so the output is identical; input errors come back as tool
   errors with the CLI message.
 - `plumb version` reports the module version for `go install` builds.
+- `plumb scaffold --platform compose|swiftui`: prints a theme file built
+  from the named Figma text and colour styles of a frame. Code names come
+  from the style names' words, so the file matches the design by name;
+  unnamed values and name clashes are left out.
 
 ## [0.3.0] — 2026-12-02
 

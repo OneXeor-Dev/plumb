@@ -17,7 +17,7 @@ A mixed frame (some elements named, some raw) is `figma+code`/`figma-only` at ca
 
 **Drift** (`figma+code` only): `{category, figma_name, figma_value, platform, token, code_value, file, line}`. One entry per platform that differs. plumb reports it and stops; acting on it is the caller's job.
 
-**Scaffold** (`plumb scaffold --platform compose|swiftui`, later phase): prints a theme file built from Figma names and values to stdout. It never writes into the repo.
+**Scaffold** (`plumb scaffold --platform compose|swiftui`): prints a theme file built from the named Figma text and colour styles to stdout (Compose `object FigmaColors`/`FigmaTypography`; SwiftUI `extension Color`/`extension Font`). Code names are the camelCase of the Figma name's words, so the scaffolded file matches the design by name. Unnamed values are left out (a name is never invented); two styles with different values that map to one code name are both left out and reported on stderr. SwiftUI fonts carry no line height; it is written as a comment. It never writes into the repo.
 
 ## How
 `ds_candidates` uses "appears on at least two elements" because one occurrence cannot be a system. This is a definition, not a tuned threshold.
