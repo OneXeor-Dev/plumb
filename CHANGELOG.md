@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `plumb mcp`: an MCP server over stdio with the tools `plumb_matrix`,
+  `plumb_check` and `plumb_discover`. A tool call runs the CLI command with
+  `--json`, so the output is identical; input errors come back as tool
+  errors with the CLI message.
+- `plumb version` reports the module version for `go install` builds.
+
 ## [0.3.0] — 2026-12-02
 
 Icons and components.

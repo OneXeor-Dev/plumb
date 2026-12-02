@@ -32,7 +32,7 @@ findings:
   PARITY Screen/Card/Action 1:14 type ios: Android uses 14/20/500, iOS uses 16/-/600 (ios/App/AccountCard.swift:10)
 ```
 
-All commands take `--json`. `check` exits 1 when it finds a difference.
+All commands take `--json`. `check` exits 1 when it finds a difference. `plumb mcp` serves `matrix`, `check` and `discover` to coding agents over MCP (stdio) with the same JSON; see docs/design/mcp.md.
 
 ## Status
 
