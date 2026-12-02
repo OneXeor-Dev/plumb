@@ -110,6 +110,16 @@ func TestToolbarCheck(t *testing.T) {
 	}
 }
 
+func TestScaffoldGolden(t *testing.T) {
+	for _, pl := range []string{"compose", "swiftui"} {
+		var out, errOut bytes.Buffer
+		if code := run([]string{"scaffold", "--platform", pl, "--figma-json", "../../testdata/figma/card.json"}, &out, &errOut); code != 0 {
+			t.Fatalf("%s: exit %d: %s", pl, code, errOut.String())
+		}
+		golden(t, "card.scaffold."+pl+".txt", out.Bytes())
+	}
+}
+
 func TestUsageErrors(t *testing.T) {
 	for _, args := range [][]string{
 		nil,
@@ -119,6 +129,8 @@ func TestUsageErrors(t *testing.T) {
 		{"matrix", "--figma-json", "does-not-exist.json"},
 		{"discover", "--repo", "does-not-exist"},
 		{"check"},
+		{"scaffold", "--figma-json", "../../testdata/figma/card.json"},
+		{"scaffold", "--platform", "flutter", "--figma-json", "../../testdata/figma/card.json"},
 		{"check", "--plan", "does-not-exist.json"},
 		{"check", "--plan", "../../testdata/figma/card.json"},
 		{"check", "--plan", "../../testdata/plans/card.plan.json", "--repo", "does-not-exist"},

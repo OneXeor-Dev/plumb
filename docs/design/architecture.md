@@ -22,7 +22,7 @@ Matrix + anchors + repo ───────────────► check �
 | `internal/check` | anchors, usage extraction, rules | reads repo |
 | `internal/render` | JSON, text | stdout |
 | `internal/mcp` | stdio JSON-RPC wrapper over the same functions | stdio |
-| `internal/scaffold` | theme files from Figma tokens (later phase) | stdout only |
+| `internal/scaffold` | theme file from named Figma styles | stdout only |
 
 ## How
 - `match` and the rule functions take values and return values; all file and network access sits at the edges.
