@@ -28,30 +28,30 @@ var mcpTools = []mcpTool{
 		InputSchema: map[string]any{"type": "object", "properties": map[string]any{
 			"figma":           str("<file-key>:<node-id>[,<node-id>...] or a Figma URL; needs FIGMA_TOKEN in the server environment"),
 			"figma_json_path": str("path to a saved GET /v1/files/:key/nodes response, instead of figma"),
-			"repo":            str("repository root (default: the server's working directory)"),
+			"repos":           map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
 			"expand":          map[string]any{"type": "boolean", "description": "also report layers inside component instances"},
 		}},
 		command: "matrix",
-		flags:   map[string]string{"figma": "--figma", "figma_json_path": "--figma-json", "repo": "--repo", "expand": "--expand"},
+		flags:   map[string]string{"figma": "--figma", "figma_json_path": "--figma-json", "repos": "--repo", "expand": "--expand"},
 	},
 	{
 		Name:        "plumb_check",
 		Description: "Check UI code against a plan (the plumb matrix JSON with anchors filled). Returns findings, per-property checks and a summary; anything not provable is reported as not checked with the reason.",
 		InputSchema: map[string]any{"type": "object", "required": []string{"plan_path"}, "properties": map[string]any{
 			"plan_path": str("path to the plan file"),
-			"repo":      str("repository root (default: the server's working directory)"),
+			"repos":     map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
 		}},
 		command: "check",
-		flags:   map[string]string{"plan_path": "--plan", "repo": "--repo"},
+		flags:   map[string]string{"plan_path": "--plan", "repos": "--repo"},
 	},
 	{
 		Name:        "plumb_discover",
 		Description: "List the design system found in a repository: text styles, colours, spacing, radius, icons and components for Android and iOS, with what could not be evaluated.",
 		InputSchema: map[string]any{"type": "object", "properties": map[string]any{
-			"repo": str("repository root (default: the server's working directory)"),
+			"repos": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
 		}},
 		command: "discover",
-		flags:   map[string]string{"repo": "--repo"},
+		flags:   map[string]string{"repos": "--repo"},
 	},
 }
 
@@ -161,8 +161,16 @@ func callTool(name string, arguments map[string]any) (any, *rpcError) {
 			if v {
 				argv = append(argv, flag)
 			}
+		case []any:
+			for _, x := range v {
+				s, ok := x.(string)
+				if !ok {
+					return nil, &rpcError{Code: -32602, Message: "argument " + key + " must hold strings"}
+				}
+				argv = append(argv, flag, s)
+			}
 		default:
-			return nil, &rpcError{Code: -32602, Message: "argument " + key + " must be a string or boolean"}
+			return nil, &rpcError{Code: -32602, Message: "argument " + key + " must be a string, boolean or list of strings"}
 		}
 	}
 	var out, errOut bytes.Buffer

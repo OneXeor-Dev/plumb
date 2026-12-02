@@ -26,7 +26,7 @@ Output is a `TokenSet`: tokens `{category, name, qualifiedName, value, file, lin
 - Aliases (`val screenEdge = md`) are resolved by fixpoint within the file set; unresolved ones are listed.
 - Values are literals or simple aliases only. A computed value (`base * 2`, function call) is recorded as `value: unresolved` with file:line and is excluded from value matching, never estimated.
 - Light and dark schemes are kept as separate modes; matching uses the mode named by the Figma variable mode, else light, and states it in the output.
-- The scan covers the whole repo minus build output and VCS-ignored paths; `.plumb.toml` `scan` narrows it.
+- The scan covers the whole repo minus build output and VCS-ignored paths. `--repo` repeats: a design system split between an app and a shared library is discovered from both. Paths are relative to the first root; files of other roots are reported as the root joined with the relative path, and anchors into them use that form.
 - A discovery report is always emitted: per platform × category `found N at <files>`, `none`, or `partial: K unresolved`.
 
 ## Decisions

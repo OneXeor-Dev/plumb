@@ -23,9 +23,9 @@ var version = "dev"
 const usage = `plumb keeps mobile UI code true to a Figma design.
 
 Usage:
-  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>] [--expand] [--json] [--refresh]
-  plumb check --plan <file> [--repo <dir>] [--json]
-  plumb discover [--repo <dir>] [--json]
+  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>]... [--expand] [--json] [--refresh]
+  plumb check --plan <file> [--repo <dir>]... [--json]
+  plumb discover [--repo <dir>]... [--json]
   plumb mcp          (MCP server over stdio: plumb_matrix, plumb_check, plumb_discover)
   plumb scaffold --platform compose|swiftui (--figma <ref> | --figma-json <file>) [--expand]
   plumb version
@@ -102,7 +102,8 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	file := fs.String("figma-json", "", "saved GET /v1/files/:key/nodes response")
 	asJSON := fs.Bool("json", false, "print JSON")
 	refresh := fs.Bool("refresh", false, "ignore cached Figma nodes")
-	repo := fs.String("repo", ".", "repository whose design system the values are matched to")
+	var repos repoList
+	fs.Var(&repos, "repo", "repository whose design system the values are matched to; repeat for a design system split across repositories (default .)")
 	expand := fs.Bool("expand", false, "also report layers inside component instances")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -122,11 +123,10 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}
-	if st, err := os.Stat(*repo); err != nil || !st.IsDir() {
-		fmt.Fprintf(stderr, "plumb matrix: %s is not a directory\n", *repo)
+	if !repos.valid("plumb matrix", stderr) {
 		return 2
 	}
-	rep, err := discover.Repo(*repo)
+	rep, err := discover.Repo(repos.roots()...)
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
@@ -281,19 +281,46 @@ func question(ref *match.Ref) string {
 	return "several fit: " + strings.Join(c, " | ")
 }
 
+// repoList is a repeatable --repo flag.
+type repoList []string
+
+func (r *repoList) String() string { return strings.Join(*r, ",") }
+
+func (r *repoList) Set(v string) error {
+	*r = append(*r, v)
+	return nil
+}
+
+func (r repoList) roots() []string {
+	if len(r) == 0 {
+		return []string{"."}
+	}
+	return r
+}
+
+func (r repoList) valid(cmd string, stderr io.Writer) bool {
+	for _, root := range r.roots() {
+		if st, err := os.Stat(root); err != nil || !st.IsDir() {
+			fmt.Fprintf(stderr, "%s: %s is not a directory\n", cmd, root)
+			return false
+		}
+	}
+	return true
+}
+
 func runDiscover(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("discover", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	repo := fs.String("repo", ".", "repository root")
+	var repos repoList
+	fs.Var(&repos, "repo", "repository root; repeat for several (default .)")
 	asJSON := fs.Bool("json", false, "print JSON")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	if st, err := os.Stat(*repo); err != nil || !st.IsDir() {
-		fmt.Fprintf(stderr, "plumb discover: %s is not a directory\n", *repo)
+	if !repos.valid("plumb discover", stderr) {
 		return 2
 	}
-	rep, err := discover.Repo(*repo)
+	rep, err := discover.Repo(repos.roots()...)
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2

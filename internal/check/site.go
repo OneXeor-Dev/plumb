@@ -22,7 +22,8 @@ type Site struct {
 
 // code holds the lexed source files of a repo and its string resources.
 type code struct {
-	root  string
+	root  string            // first root
+	paths map[string]string // reported name -> path to read
 	files map[discover.Platform][]string
 	lexed map[string][]source.Token
 	// resources maps a displayed string to the resource keys holding it,
@@ -30,14 +31,16 @@ type code struct {
 	resources map[discover.Platform]map[string][]string
 }
 
-func load(root string) (*code, error) {
-	files, err := discover.Files(root)
+func load(roots []string) (*code, error) {
+	all, err := discover.Files(roots...)
 	if err != nil {
 		return nil, err
 	}
-	c := &code{root: root, files: map[discover.Platform][]string{}, lexed: map[string][]source.Token{},
+	c := &code{root: roots[0], paths: map[string]string{}, files: map[discover.Platform][]string{}, lexed: map[string][]source.Token{},
 		resources: map[discover.Platform]map[string][]string{discover.Android: {}, discover.IOS: {}}}
-	for _, f := range files {
+	for _, file := range all {
+		f := file.Name
+		c.paths[f] = file.Path
 		switch {
 		case strings.HasSuffix(f, ".kt"):
 			c.files[discover.Android] = append(c.files[discover.Android], f)
@@ -52,11 +55,20 @@ func load(root string) (*code, error) {
 	return c, nil
 }
 
+// path is where a reported name is read from; a name not listed (an anchor
+// to an unlisted file) is read relative to the first root.
+func (c *code) path(rel string) string {
+	if p, ok := c.paths[rel]; ok {
+		return p
+	}
+	return filepath.Join(c.root, rel)
+}
+
 func (c *code) toks(rel string) ([]source.Token, error) {
 	if t, ok := c.lexed[rel]; ok {
 		return t, nil
 	}
-	src, err := os.ReadFile(filepath.Join(c.root, rel))
+	src, err := os.ReadFile(c.path(rel))
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +87,7 @@ func (c *code) addResource(p discover.Platform, text, key string) {
 }
 
 func (c *code) androidStrings(rel string) {
-	src, err := os.ReadFile(filepath.Join(c.root, rel))
+	src, err := os.ReadFile(c.path(rel))
 	if err != nil {
 		return
 	}
@@ -96,7 +108,7 @@ func (c *code) androidStrings(rel string) {
 
 // appleStrings reads `"key" = "value";` pairs.
 func (c *code) appleStrings(rel string) {
-	src, err := os.ReadFile(filepath.Join(c.root, rel))
+	src, err := os.ReadFile(c.path(rel))
 	if err != nil {
 		return
 	}

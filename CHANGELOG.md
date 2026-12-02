@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--repo` repeats for `matrix`, `check` and `discover`: a design system
+  split between an app and a shared library is discovered from both. Files
+  of the extra roots are reported with their root; anchors use that path.
+
+### Changed
+
+- MCP tools take `repos` (a list) instead of `repo`.
+
 ## [0.4.0] — 2026-12-02
 
 Agents.

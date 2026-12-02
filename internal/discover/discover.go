@@ -89,51 +89,51 @@ var skipDirs = map[string]bool{
 	"DerivedData": true, ".build": true, ".idea": true, "Carthage": true,
 }
 
-// Repo discovers the design system under root.
-func Repo(root string) (*Report, error) {
-	files, err := listFiles(root)
+// Repo discovers the design system under one or more roots: a design
+// system is often split between an app and a shared library. Paths are
+// relative to the first root; files of the other roots are reported as
+// the root joined with the relative path.
+func Repo(roots ...string) (*Report, error) {
+	files, err := Files(roots...)
 	if err != nil {
 		return nil, err
 	}
 	c := &collector{}
 	present := map[Platform]bool{}
 	swiftIdents := map[string]bool{}
-	for _, rel := range files {
-		if isTestSource(rel) {
-			continue
-		}
+	for _, f := range files {
+		name, path := f.Name, f.Path
 		switch {
-		case strings.HasSuffix(rel, ".kt") || isValuesXML(rel):
+		case strings.HasSuffix(name, ".kt") || isValuesXML(name):
 			present[Android] = true
-		case strings.HasSuffix(rel, ".swift"):
+		case strings.HasSuffix(name, ".swift"):
 			present[IOS] = true
 		}
-		path := filepath.Join(root, rel)
 		switch {
-		case strings.HasSuffix(rel, ".kt"):
+		case strings.HasSuffix(name, ".kt"):
 			if src, err := os.ReadFile(path); err == nil {
-				c.kotlin(rel, string(src))
+				c.kotlin(name, string(src))
 			}
-		case strings.HasSuffix(rel, ".swift"):
+		case strings.HasSuffix(name, ".swift"):
 			if src, err := os.ReadFile(path); err == nil {
-				c.swift(rel, string(src))
+				c.swift(name, string(src))
 				for _, t := range source.Lex(string(src)) {
 					if t.Kind == source.Ident {
 						swiftIdents[t.Text] = true
 					}
 				}
 			}
-		case isValuesXML(rel):
+		case isValuesXML(name):
 			if src, err := os.ReadFile(path); err == nil {
-				c.androidValues(rel, src)
+				c.androidValues(name, src)
 			}
-		case isDrawable(rel):
-			c.androidDrawable(rel, path)
-		case isAssetSet(rel):
-			c.assetSet(rel)
-		case strings.HasSuffix(rel, "/Contents.json") && strings.Contains(rel, ".colorset/"):
+		case isDrawable(name):
+			c.androidDrawable(name, path)
+		case isAssetSet(name):
+			c.assetSet(name)
+		case strings.HasSuffix(name, "/Contents.json") && strings.Contains(name, ".colorset/"):
 			if src, err := os.ReadFile(path); err == nil {
-				c.colorset(rel, src)
+				c.colorset(name, src)
 			}
 		}
 	}
@@ -151,17 +151,31 @@ func Repo(root string) (*Report, error) {
 	return r, nil
 }
 
-// Files lists the repo-relative source files plumb reads under root:
-// git-tracked and untracked-but-not-ignored files, minus test sources.
-func Files(root string) ([]string, error) {
-	all, err := listFiles(root)
-	if err != nil {
-		return nil, err
-	}
-	var out []string
-	for _, f := range all {
-		if !isTestSource(f) {
-			out = append(out, f)
+// File is a source file plumb reads: Name as reported (relative to the
+// first root, or joined with its own root for the others) and Path to read.
+type File struct {
+	Name string
+	Path string
+}
+
+// Files lists the source files plumb reads under the roots: git-tracked and
+// untracked-but-not-ignored files, minus test sources.
+func Files(roots ...string) ([]File, error) {
+	var out []File
+	for i, root := range roots {
+		all, err := listFiles(root)
+		if err != nil {
+			return nil, err
+		}
+		for _, rel := range all {
+			if isTestSource(rel) {
+				continue
+			}
+			name := rel
+			if i > 0 {
+				name = filepath.ToSlash(filepath.Join(root, rel))
+			}
+			out = append(out, File{Name: name, Path: filepath.Join(root, rel)})
 		}
 	}
 	return out, nil

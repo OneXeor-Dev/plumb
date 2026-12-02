@@ -52,14 +52,14 @@ func TestMCPEqualsCLI(t *testing.T) {
 		args map[string]any
 		cli  []string
 	}{
-		{"plumb_discover", map[string]any{"repo": "../../testdata/projects/basic"}, []string{"discover", "--json", "--repo", "../../testdata/projects/basic"}},
-		{"plumb_matrix", map[string]any{"figma_json_path": "../../testdata/figma/card.json", "repo": "../../testdata/projects/basic"},
+		{"plumb_discover", map[string]any{"repos": []any{"../../testdata/projects/basic"}}, []string{"discover", "--json", "--repo", "../../testdata/projects/basic"}},
+		{"plumb_matrix", map[string]any{"figma_json_path": "../../testdata/figma/card.json", "repos": []any{"../../testdata/projects/basic"}},
 			[]string{"matrix", "--json", "--figma-json", "../../testdata/figma/card.json", "--repo", "../../testdata/projects/basic"}},
-		{"plumb_matrix", map[string]any{"figma_json_path": "../../testdata/figma/toolbar.json", "repo": "../../testdata/projects/toolbar", "expand": true},
+		{"plumb_matrix", map[string]any{"figma_json_path": "../../testdata/figma/toolbar.json", "repos": []any{"../../testdata/projects/toolbar"}, "expand": true},
 			[]string{"matrix", "--json", "--expand", "--figma-json", "../../testdata/figma/toolbar.json", "--repo", "../../testdata/projects/toolbar"}},
-		{"plumb_check", map[string]any{"plan_path": "../../testdata/plans/card.plan.json", "repo": "../../testdata/projects/checked"},
+		{"plumb_check", map[string]any{"plan_path": "../../testdata/plans/card.plan.json", "repos": []any{"../../testdata/projects/checked"}},
 			[]string{"check", "--json", "--plan", "../../testdata/plans/card.plan.json", "--repo", "../../testdata/projects/checked"}},
-		{"plumb_check", map[string]any{"plan_path": "../../testdata/plans/toolbar.plan.json", "repo": "../../testdata/projects/toolbar"},
+		{"plumb_check", map[string]any{"plan_path": "../../testdata/plans/toolbar.plan.json", "repos": []any{"../../testdata/projects/toolbar"}},
 			[]string{"check", "--json", "--plan", "../../testdata/plans/toolbar.plan.json", "--repo", "../../testdata/projects/toolbar"}},
 	}
 	for i, c := range cases {
