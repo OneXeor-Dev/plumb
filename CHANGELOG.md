@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-02
+
+Agents.
+
 ### Added
 
 - `plumb mcp`: an MCP server over stdio with the tools `plumb_matrix`,
@@ -17,6 +21,7 @@ All notable changes are documented here. The format follows
   from the named Figma text and colour styles of a frame. Code names come
   from the style names' words, so the file matches the design by name;
   unnamed values and name clashes are left out.
+- Homebrew: `brew install onexeor-dev/tap/plumb`.
 
 ## [0.3.0] — 2026-12-02
 
