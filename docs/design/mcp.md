@@ -8,12 +8,20 @@ Coding agents call tools; a stdio MCP server in the same binary avoids a second 
 
 | Tool | Args |
 |---|---|
-| `plumb_matrix` | `figma` or `figma_json_path`, `repo` |
-| `plumb_check` | `matrix_path`, `repo` |
-| `plumb_discover` | `repo` (discovery report only) |
+| `plumb_matrix` | `figma` or `figma_json_path`, `repo`, `expand` |
+| `plumb_check` | `plan_path`, `repo` |
+| `plumb_discover` | `repo` |
+
+Each call runs the CLI command with `--json` and returns its stdout as one text content item. Findings (CLI exit 1) are a normal result; a usage or input error (exit 2) is a tool result with `isError: true` and the CLI's message. Unknown tools or arguments are JSON-RPC errors `-32602`.
+
+Client configuration (any MCP client that starts stdio servers):
+
+```json
+{"mcpServers": {"plumb": {"command": "plumb", "args": ["mcp"], "env": {"FIGMA_TOKEN": "..."}}}}
+```
 
 ## How
-Thin adapter over the same functions as the CLI; no extra logic, no extra defaults. The Figma token is read from the server's environment only.
+Thin adapter: a tool call is the CLI invocation, so there is no second code path, no extra logic and no extra defaults. Newline-delimited JSON-RPC 2.0 on stdin/stdout, no dependencies. The Figma token is read from the server's environment only.
 
 ## Decisions
 - Does not wrap or proxy Figma's MCP server: the two are complementary (design context and screenshots there; repo token mapping and checking here).

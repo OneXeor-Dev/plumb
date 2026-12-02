@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"strings"
 	"text/tabwriter"
 
@@ -25,6 +26,7 @@ Usage:
   plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>] [--expand] [--json] [--refresh]
   plumb check --plan <file> [--repo <dir>] [--json]
   plumb discover [--repo <dir>] [--json]
+  plumb mcp          (MCP server over stdio: plumb_matrix, plumb_check, plumb_discover)
   plumb version
 
 A plan is the JSON of plumb matrix with anchors filled ("path/File.kt#Symbol")
@@ -33,6 +35,13 @@ check exits 1 when it finds a difference.
 
 FIGMA_TOKEN must hold a Figma personal access token for --figma.
 `
+
+func init() {
+	// `go install` builds carry the module version instead of ldflags.
+	if info, ok := debug.ReadBuildInfo(); ok && version == "dev" && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		version = strings.TrimPrefix(info.Main.Version, "v")
+	}
+}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -50,6 +59,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runCheck(args[1:], stdout, stderr)
 	case "discover":
 		return runDiscover(args[1:], stdout, stderr)
+	case "mcp":
+		return runMCP(args[1:], os.Stdin, stdout, stderr)
 	case "version", "--version":
 		fmt.Fprintln(stdout, version)
 		return 0
