@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-02
+
+Icons and components.
+
 ### Added
 
 - Icons in Figma: an element of kind `icon` for a vector-only component
