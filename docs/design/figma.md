@@ -27,7 +27,26 @@ Input is either `--figma <key>:<node>[,<node>…]` (or a Figma URL) with a token
 - **Cache:** `os.UserCacheDir()/plumb/<key>/<node>@<file version>.json`, never inside the repo. `--refresh` bypasses it; output states `cache: hit|miss`.
 - **Missing node:** Figma returns `null` with HTTP 200; plumb exits 2 naming the id.
 - **HTTP 429:** honour `Retry-After` once, then fail with the wait time.
-- **Variables endpoint 403** (any plan below Enterprise): recorded as `variables: unavailable (403)`; variable-bound properties are matched by value and each is marked `variable name unavailable` in the output. An import of a variables JSON exported by a Figma plugin is a later option.
+- **Variables endpoint 403** (any plan below Enterprise): recorded as `variables: unavailable (403)`; variable-bound properties are matched by value and each is marked `variable name unavailable` in the output. `--variables <file>` names them instead (below).
+
+## Variable names without Enterprise
+
+`plumb matrix --variables vars.json` reads a JSON object of variable name ->
+value, for example the output of the Figma MCP server's `get_variable_defs`
+tool for the frame (available on every plan):
+
+```json
+{"Surface/Raised": "#F4F6F8", "spacing/sm": "8"}
+```
+
+A colour or length property bound to a variable gets the name of the one
+variable with exactly its value, and is then matched to code by name.
+
+- A property with no bound variable gets no name: its value was typed in.
+- Two variables with the same value leave the property unnamed (ambiguous).
+- A named style on the layer wins over a variable name.
+- Type is not named this way: one text style binds several variables.
+- Colours are `#RRGGBB` or `#RRGGBBAA` (alpha last); other values are ignored.
 - **Walk:** skip invisible nodes and masks.
 - **Kind:**
   - `TEXT` → text. A `TEXT` is an icon when its characters are all private-use code points (identity unknown), or one lower-case ligature name (`[a-z0-9_]+`) in a font whose family contains `icons` or `symbols` (identity = the characters).

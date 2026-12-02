@@ -11,6 +11,10 @@ All notable changes are documented here. The format follows
 - `--repo` repeats for `matrix`, `check` and `discover`: a design system
   split between an app and a shared library is discovered from both. Files
   of the extra roots are reported with their root; anchors use that path.
+- `matrix --variables <file>` (MCP `variables_path`): names colours and
+  lengths bound to Figma variables from a name -> value JSON, such as the
+  Figma MCP server's `get_variable_defs` output, on plans without the
+  variables REST API. Named properties are matched by name.
 
 ### Changed
 

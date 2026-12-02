@@ -8,7 +8,7 @@ Coding agents call tools; a stdio MCP server in the same binary avoids a second 
 
 | Tool | Args |
 |---|---|
-| `plumb_matrix` | `figma` or `figma_json_path`, `repos`, `expand` |
+| `plumb_matrix` | `figma` or `figma_json_path`, `repos`, `expand`, `variables_path` |
 | `plumb_check` | `plan_path`, `repos` |
 | `plumb_discover` | `repos` |
 

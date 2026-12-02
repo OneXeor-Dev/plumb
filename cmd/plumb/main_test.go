@@ -141,3 +141,20 @@ func TestUsageErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestMatrixVariables(t *testing.T) {
+	var out, errOut bytes.Buffer
+	args := []string{"matrix", "--figma-json", "../../testdata/figma/card.json", "--repo", "../../testdata/projects/basic", "--variables", "../../testdata/figma/card.variables.json"}
+	if code := run(args, &out, &errOut); code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut.String())
+	}
+	golden(t, "card.variables.matrix.txt", out.Bytes())
+}
+
+func TestMatrixVariablesUnreadable(t *testing.T) {
+	var out, errOut bytes.Buffer
+	args := []string{"matrix", "--figma-json", "../../testdata/figma/card.json", "--repo", "../../testdata/projects/basic", "--variables", "missing.json"}
+	if code := run(args, &out, &errOut); code != 2 {
+		t.Fatalf("exit %d, want 2", code)
+	}
+}
