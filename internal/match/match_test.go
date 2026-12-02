@@ -157,3 +157,28 @@ func TestDriftReportedOncePerStyle(t *testing.T) {
 		t.Fatalf("drift = %+v", m.Drift)
 	}
 }
+
+func icon(name, qualified string) discover.Token {
+	return discover.Token{Platform: discover.Android, Category: discover.Icon, Name: name, Qualified: qualified, File: "x", Line: 1}
+}
+
+func TestByIdentity(t *testing.T) {
+	toks := []discover.Token{icon("arrow_back", "R.drawable.arrow_back"), icon("ic_close", "R.drawable.ic_close"), icon("bg_door_close", "R.drawable.bg_door_close"), icon("star", "R.drawable.star")}
+	if r := byIdentity("Icons/Arrow Back", toks); r.Match != ByName || r.Token != "R.drawable.arrow_back" {
+		t.Errorf("suffix match: %+v", r)
+	}
+	r := byIdentity("Icons/Close", toks)
+	if r.Match != Ambiguous || len(r.Candidates) != 2 {
+		t.Errorf("leaf words are candidates only, never a match: %+v", r)
+	}
+	if r := byIdentity("Icons/Settings", toks); r.Match != None {
+		t.Errorf("no name: %+v", r)
+	}
+	if r := byIdentity("Icons/Star", nil); r.Match != None {
+		t.Errorf("empty inventory: %+v", r)
+	}
+	two := []discover.Token{icon("star", "R.drawable.star"), icon("star", "Res.drawable.star")}
+	if r := byIdentity("Star", two); r.Match != Ambiguous {
+		t.Errorf("two names: %+v", r)
+	}
+}

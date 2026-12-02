@@ -25,6 +25,9 @@ For each element property: `match ∈ {name, value, ambiguous, off-scale, none}`
 
 **4. Cross-platform.** Android and iOS are matched independently; the matrix shows both; disagreement is visible, not resolved.
 
+### Icons and components
+Matched by name only; there is no value. A code name whose words equal the end of the Figma name's words is a match (`Icons/Arrow Back` → `arrow_back`, `Buttons/Primary Button` → `PrimaryButton`), longest first; several of the same length are ambiguous. Otherwise a code name that ends with the words of the Figma name's last segment (`Icons/Close` → `ic_close`) is a candidate only, always reported as ambiguous so the caller confirms it in the plan. No drift, no off-scale, no repeated-value candidates.
+
 ## Decisions
 | Chosen | Rejected | Reason |
 |---|---|---|
@@ -32,6 +35,7 @@ For each element property: `match ∈ {name, value, ambiguous, off-scale, none}`
 | Exact value equality | ±1 tolerance | a 1px miss is exactly the defect the tool exists to catch |
 | Ambiguous = report all | pick first/shortest | never guess a name |
 | Compare only properties both sides state | default letter spacing 0 | no silent defaults |
+| Last-segment words as candidates only | a list of icon prefixes (`ic`, `icon`, `btn`) | prefixes differ per project; a list is a guess, the plan confirms |
 
 ## Metrics
 Fixture corpus: 100% of labelled elements get the labelled outcome; 0 wrong names (a wrong name is a release blocker; `ambiguous`/`none` is acceptable).

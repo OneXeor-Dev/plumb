@@ -43,6 +43,23 @@ func TestMatrixJSON(t *testing.T) {
 	golden(t, "card.matrix.json", out.Bytes())
 }
 
+func TestToolbarMatrix(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		args []string
+	}{
+		{"toolbar.matrix.txt", nil},
+		{"toolbar.matrix.json", []string{"--json"}},
+	} {
+		var out, errOut bytes.Buffer
+		args := append([]string{"matrix", "--figma-json", "../../testdata/figma/toolbar.json", "--repo", "../../testdata/projects/toolbar"}, c.args...)
+		if code := run(args, &out, &errOut); code != 0 {
+			t.Fatalf("%s: exit %d: %s", c.name, code, errOut.String())
+		}
+		golden(t, c.name, out.Bytes())
+	}
+}
+
 func TestDiscoverGolden(t *testing.T) {
 	for _, c := range []struct {
 		name string

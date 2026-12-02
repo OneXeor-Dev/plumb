@@ -15,6 +15,9 @@ All notable changes are documented here. The format follows
 - `plumb discover` lists icons (Android drawables, asset-catalog image and
   symbol sets) and components (composables, SwiftUI views; previews and
   private declarations excluded).
+- `plumb matrix` matches icons and component instances to code by name:
+  a code name whose words equal the end of the Figma name is a match; one
+  that only ends with the last segment's words is a candidate to confirm.
 
 ## [0.2.0] — 2026-12-01
 

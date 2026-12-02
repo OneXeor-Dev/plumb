@@ -1,0 +1,16 @@
+situation android: type=none  colour=none  spacing=none  radius=none
+situation ios: type=none  colour=none  spacing=none  radius=none
+
+element          id    prop       figma                   android                       ios
+Toolbar/Back     2:10  icon       Icons/Arrow Back        R.drawable.arrow_back (name)  ArrowBack (name)
+Toolbar/Close    2:11  icon       Icons/Close             ambiguous                     Close (name)
+Toolbar/Search   2:12  icon       search                  none                          none
+Toolbar/Logo     2:13  (icon)                                                           
+Toolbar/Glyph    2:16  (icon)                                                           
+Toolbar/Submit   2:20  component  Buttons/Primary Button  PrimaryButton (name)          PrimaryButton (name)
+Toolbar/Badge    2:21  component  Badge                   none                          none
+Toolbar/Divider  2:22  component  Divider                 none                          none
+Toolbar/Brand    2:23  type       20/20/400               none                          none
+
+questions:
+  Toolbar/Close 2:11 icon = Icons/Close on android: possible name, confirm it in the plan: R.drawable.ic_close

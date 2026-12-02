@@ -253,7 +253,7 @@ func refCell(ref *match.Ref) string {
 func question(ref *match.Ref) string {
 	var c []string
 	for _, x := range ref.Candidates {
-		c = append(c, x.Token+" "+x.Value)
+		c = append(c, strings.TrimSpace(x.Token+" "+x.Value))
 	}
 	if ref.Match == match.OffScale {
 		if len(c) == 0 {
@@ -261,7 +261,10 @@ func question(ref *match.Ref) string {
 		}
 		return "no token has this value; nearest " + strings.Join(c, " | ")
 	}
-	return "several tokens fit: " + strings.Join(c, " | ")
+	if len(c) == 1 {
+		return "possible name, confirm it in the plan: " + c[0]
+	}
+	return "several fit: " + strings.Join(c, " | ")
 }
 
 func runDiscover(args []string, stdout, stderr io.Writer) int {

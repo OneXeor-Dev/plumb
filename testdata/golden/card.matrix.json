@@ -435,7 +435,15 @@
       "props": [
         {
           "prop": "component",
-          "value": "Button"
+          "value": "Button",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
         },
         {
           "prop": "radius",

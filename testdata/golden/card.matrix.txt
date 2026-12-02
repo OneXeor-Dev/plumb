@@ -13,7 +13,7 @@ Screen/Card/Title    1:12  type            Title/S 16/24/600              AppTyp
                            fill            #1A1A1A80                      off-scale                        off-scale
 Screen/Card/Action   1:14  type            Label/L 14/20/600              AppTypography.labelLarge (name)  off-scale
                            fill            #3366CCFF                      R.color.brand_primary (value)    off-scale
-Screen/Card/Primary  1:20  component       Button                                                          
+Screen/Card/Primary  1:20  component       Button                         none                             none
                            radius          8                              off-scale                        off-scale
 Screen/Card/Photo    1:30  (image)                                                                         
 Screen/Card/Chip     1:60  radius          4 4 0 0                        off-scale                        off-scale

@@ -114,9 +114,17 @@ func Category(prop string) discover.Category {
 		return discover.Spacing
 	case prop == "radius":
 		return discover.Radius
+	case prop == "icon":
+		return discover.Icon
+	case prop == "component":
+		return discover.Component
 	}
 	return ""
 }
+
+// identity reports whether a category is matched by name only (icons and
+// components have no value to compare).
+func identity(cat discover.Category) bool { return cat == discover.Icon || cat == discover.Component }
 
 var categories = []discover.Category{discover.Type, discover.Colour, discover.Spacing, discover.Radius}
 
@@ -162,6 +170,13 @@ func Build(elements []figma.Element, rep *discover.Report) *Matrix {
 			cat := Category(p.Prop)
 			if cat != "" {
 				mp.Refs = map[discover.Platform]*Ref{}
+				if identity(cat) {
+					for _, pl := range rep.Platforms {
+						mp.Refs[pl] = byIdentity(p.Value, Tokens(rep, pl, cat))
+					}
+					out.Props = append(out.Props, mp)
+					continue
+				}
 				for _, pl := range rep.Platforms {
 					ref, drift := resolve(p, cat, Tokens(rep, pl, cat))
 					mp.Refs[pl] = ref
@@ -278,6 +293,38 @@ func resolve(p figma.Prop, cat discover.Category, toks []discover.Token) (*Ref, 
 	default:
 		return &Ref{Match: Ambiguous, Candidates: candidates(hits)}, nil
 	}
+}
+
+// byIdentity matches an icon or component name. A code name whose words
+// equal the end of the Figma name ("Icons/Arrow Back" -> arrow_back) is a
+// match, longest first. Otherwise a code name that ends with the words of the
+// Figma name's last segment ("Icons/Close" -> ic_close) is only a candidate:
+// accepting it would need a list of prefixes, or a guess.
+func byIdentity(figmaName string, toks []discover.Token) *Ref {
+	if len(toks) == 0 {
+		return &Ref{Match: None}
+	}
+	switch hits := byName(figmaName, toks); len(hits) {
+	case 0:
+	case 1:
+		t := hits[0]
+		return &Ref{Match: ByName, Token: t.Qualified, File: t.File, Line: t.Line}
+	default:
+		return &Ref{Match: Ambiguous, Candidates: candidates(hits)}
+	}
+	segs := strings.Split(figmaName, "/")
+	leaf := Words(segs[len(segs)-1])
+	var hits []discover.Token
+	for _, t := range toks {
+		tw := Words(t.Name)
+		if len(leaf) > 0 && len(leaf) <= len(tw) && equal(leaf, tw[len(tw)-len(leaf):]) {
+			hits = append(hits, t)
+		}
+	}
+	if len(hits) == 0 {
+		return &Ref{Match: None}
+	}
+	return &Ref{Match: Ambiguous, Candidates: candidates(hits)}
 }
 
 // byName returns the tokens whose name words equal the longest possible

@@ -428,7 +428,15 @@
       "props": [
         {
           "prop": "component",
-          "value": "Button"
+          "value": "Button",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
         },
         {
           "prop": "radius",
@@ -732,14 +740,14 @@
       "prop": "component",
       "platform": "android",
       "state": "not-checked",
-      "reason": "property not checked in this version"
+      "reason": "unanchored"
     },
     {
       "element_id": "1:20",
       "prop": "component",
       "platform": "ios",
       "state": "not-checked",
-      "reason": "property not checked in this version"
+      "reason": "unanchored"
     },
     {
       "element_id": "1:20",

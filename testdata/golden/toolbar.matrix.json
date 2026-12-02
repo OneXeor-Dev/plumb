@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "source": {
+    "nodes": [
+      "2:1"
+    ],
+    "version": "200"
+  },
+  "discovery": [
+    {
+      "platform": "android",
+      "category": "type",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "icon",
+      "status": "found",
+      "count": 3,
+      "files": [
+        "android/ui/src/main/res/drawable/arrow_back.xml",
+        "android/ui/src/main/res/drawable/ic_close.xml",
+        "android/ui/src/main/res/drawable/ic_star.xml"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "component",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "android/ui/src/main/java/app/ui/PrimaryButton.kt"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "icon",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "ios/App/Assets.xcassets/ArrowBack.imageset/Contents.json",
+        "ios/App/Assets.xcassets/Close.imageset/Contents.json"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "component",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "ios/App/UI/PrimaryButton.swift"
+      ]
+    }
+  ],
+  "situations": [
+    {
+      "platform": "android",
+      "category": "type",
+      "situation": "none"
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "situation": "none"
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "situation": "none"
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "situation": "none"
+    }
+  ],
+  "elements": [
+    {
+      "id": "2:10",
+      "path": "Toolbar/Back",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "icon",
+          "value": "Icons/Arrow Back",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "R.drawable.arrow_back",
+              "file": "android/ui/src/main/res/drawable/arrow_back.xml",
+              "line": 1
+            },
+            "ios": {
+              "match": "name",
+              "token": "ArrowBack",
+              "file": "ios/App/Assets.xcassets/ArrowBack.imageset/Contents.json",
+              "line": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:11",
+      "path": "Toolbar/Close",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "icon",
+          "value": "Icons/Close",
+          "refs": {
+            "android": {
+              "match": "ambiguous",
+              "candidates": [
+                {
+                  "token": "R.drawable.ic_close",
+                  "value": "",
+                  "file": "android/ui/src/main/res/drawable/ic_close.xml",
+                  "line": 1
+                }
+              ]
+            },
+            "ios": {
+              "match": "name",
+              "token": "Close",
+              "file": "ios/App/Assets.xcassets/Close.imageset/Contents.json",
+              "line": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:12",
+      "path": "Toolbar/Search",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "icon",
+          "value": "search",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:13",
+      "path": "Toolbar/Logo",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": []
+    },
+    {
+      "id": "2:16",
+      "path": "Toolbar/Glyph",
+      "kind": "icon",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": []
+    },
+    {
+      "id": "2:20",
+      "path": "Toolbar/Submit",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Buttons/Primary Button",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "PrimaryButton",
+              "file": "android/ui/src/main/java/app/ui/PrimaryButton.kt",
+              "line": 4
+            },
+            "ios": {
+              "match": "name",
+              "token": "PrimaryButton",
+              "file": "ios/App/UI/PrimaryButton.swift",
+              "line": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:21",
+      "path": "Toolbar/Badge",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Badge",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:22",
+      "path": "Toolbar/Divider",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Divider",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:23",
+      "path": "Toolbar/Brand",
+      "kind": "text",
+      "text": "brand",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "20/20/400",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "drift": [],
+  "ds_candidates": []
+}
