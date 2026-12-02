@@ -18,6 +18,10 @@ All notable changes are documented here. The format follows
 - `plumb matrix` matches icons and component instances to code by name:
   a code name whose words equal the end of the Figma name is a match; one
   that only ends with the last segment's words is a candidate to confirm.
+- `plumb check` rule `WRONG_ICON`: the anchored code references exactly one
+  icon and it is not the planned or matched one (drawables, asset-catalog
+  images, Compose `Icons.*`, SF Symbols). A component instance is `ok` when
+  the anchored code calls the matched component; otherwise not checked.
 
 ## [0.2.0] — 2026-12-01
 

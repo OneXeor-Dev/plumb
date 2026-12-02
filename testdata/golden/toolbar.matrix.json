@@ -52,9 +52,10 @@
       "platform": "android",
       "category": "component",
       "status": "found",
-      "count": 1,
+      "count": 5,
       "files": [
-        "android/ui/src/main/java/app/ui/PrimaryButton.kt"
+        "android/ui/src/main/java/app/ui/PrimaryButton.kt",
+        "android/ui/src/main/java/app/ui/Toolbar.kt"
       ]
     },
     {
@@ -101,9 +102,10 @@
       "platform": "ios",
       "category": "component",
       "status": "found",
-      "count": 1,
+      "count": 5,
       "files": [
-        "ios/App/UI/PrimaryButton.swift"
+        "ios/App/UI/PrimaryButton.swift",
+        "ios/App/UI/Toolbar.swift"
       ]
     }
   ],

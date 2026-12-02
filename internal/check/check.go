@@ -15,6 +15,7 @@ import (
 // Rules.
 const (
 	PlanToken  = "PLAN_TOKEN"
+	WrongIcon  = "WRONG_ICON"
 	WrongToken = "WRONG_TOKEN"
 	Literal    = "LITERAL"
 	Parity     = "PARITY"
@@ -79,6 +80,10 @@ type Result struct {
 	Checks   []Check
 	States   map[string]string // element id -> final state
 	Summary  Summary
+
+	// icons maps platform -> anchor -> expected icon token -> element id,
+	// for elements anchored explicitly.
+	icons map[discover.Platform]map[string]map[string]string
 }
 
 // Run checks the plan's elements against the code under root. The values
@@ -98,12 +103,33 @@ func Run(plan []match.Element, rep *discover.Report, root string) (*Result, erro
 	}
 	m := match.Build(els, rep)
 	r := &Result{Matrix: m, Findings: []Finding{}, Checks: []Check{}, States: map[string]string{}}
+	r.icons = map[discover.Platform]map[string]map[string]string{}
 	for i := range m.Elements {
 		el := &m.Elements[i]
 		for j := range el.Props {
 			el.Props[j].Plan = plan[i].Props[j].Plan
+			if el.Props[j].Prop.Prop != "icon" {
+				continue
+			}
+			for _, pl := range rep.Platforms {
+				a := plan[i].Anchors[pl]
+				if a == "" {
+					continue
+				}
+				if e := expectedIcon(el.Props[j], pl, match.Tokens(rep, pl, discover.Icon)); e.name != "" {
+					if r.icons[pl] == nil {
+						r.icons[pl] = map[string]map[string]string{}
+					}
+					if r.icons[pl][a] == nil {
+						r.icons[pl][a] = map[string]string{}
+					}
+					r.icons[pl][a][e.name] = el.ID
+				}
+			}
 		}
-		r.element(el, plan[i].Anchors, rep, src)
+	}
+	for i := range m.Elements {
+		r.element(&m.Elements[i], plan[i].Anchors, rep, src)
 	}
 	return r, nil
 }
@@ -169,7 +195,7 @@ func (r *Result) element(el *match.Element, anchors map[discover.Platform]string
 			r.Checks = append(r.Checks, c)
 			state = worse(state, c.State)
 		}
-		if a, i := acts[discover.Android], acts[discover.IOS]; !failed && a.set && i.set && !match.SameValue(cat, a.value, i.value) && !match.SameValue(cat, i.value, a.value) {
+		if a, i := acts[discover.Android], acts[discover.IOS]; !failed && cat != discover.Icon && cat != discover.Component && a.set && i.set && !match.SameValue(cat, a.value, i.value) && !match.SameValue(cat, i.value, a.value) {
 			r.Findings = append(r.Findings, Finding{Rule: Parity, ElementID: el.ID, Path: el.Path, Prop: p.Prop.Prop, Platform: discover.IOS,
 				Expected: Expected{Value: a.value}, Actual: Actual{Value: i.value, File: sites[discover.IOS].File, Line: i.line},
 				Message: fmt.Sprintf("Android uses %s, iOS uses %s", a.value, i.value)})
@@ -244,8 +270,8 @@ func lookup(name string, toks []discover.Token) *discover.Token {
 // another value than Figma's while a token with Figma's value exists.
 func planFinding(el *match.Element, p match.Prop, cat discover.Category, pl discover.Platform, rep *discover.Report) *Finding {
 	name := p.Plan[pl]
-	if name == "" || cat == "" {
-		return nil
+	if name == "" || cat == "" || cat == discover.Icon || cat == discover.Component {
+		return nil // an icon plan may name a platform icon; checked by the icon rule
 	}
 	toks := match.Tokens(rep, pl, cat)
 	f := &Finding{Rule: PlanToken, ElementID: el.ID, Path: el.Path, Prop: p.Prop.Prop, Platform: pl,
@@ -277,6 +303,12 @@ func sameToken(t *discover.Token, q string, toks []discover.Token) bool {
 
 // prop checks one property on one platform against its site.
 func (r *Result) prop(el *match.Element, p match.Prop, cat discover.Category, pl discover.Platform, s *Site, rep *discover.Report) (string, string, *Finding, actual) {
+	switch cat {
+	case discover.Icon:
+		return r.icon(el, p, pl, s, rep)
+	case discover.Component:
+		return r.component(el, p, pl, s, rep)
+	}
 	kind := usageKind(p.Prop.Prop, el.Kind)
 	if kind == "" {
 		return NotChecked, "property not checked in this version", nil, actual{}

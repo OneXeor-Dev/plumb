@@ -93,6 +93,23 @@ func TestCheckGolden(t *testing.T) {
 	}
 }
 
+func TestToolbarCheck(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		args []string
+	}{
+		{"toolbar.check.txt", nil},
+		{"toolbar.check.json", []string{"--json"}},
+	} {
+		var out, errOut bytes.Buffer
+		args := append([]string{"check", "--plan", "../../testdata/plans/toolbar.plan.json", "--repo", "../../testdata/projects/toolbar"}, c.args...)
+		if code := run(args, &out, &errOut); code != 1 {
+			t.Fatalf("%s: exit %d, want 1: %s", c.name, code, errOut.String())
+		}
+		golden(t, c.name, out.Bytes())
+	}
+}
+
 func TestUsageErrors(t *testing.T) {
 	for _, args := range [][]string{
 		nil,
