@@ -8,11 +8,11 @@ Coding agents call tools; a stdio MCP server in the same binary avoids a second 
 
 | Tool | Args |
 |---|---|
-| `plumb_matrix` | `figma` or `figma_json_path`, `repo`, `expand` |
-| `plumb_check` | `plan_path`, `repo` |
-| `plumb_discover` | `repo` |
+| `plumb_matrix` | `figma` or `figma_json_path`, `repos`, `expand` |
+| `plumb_check` | `plan_path`, `repos` |
+| `plumb_discover` | `repos` |
 
-Each call runs the CLI command with `--json` and returns its stdout as one text content item. Findings (CLI exit 1) are a normal result; a usage or input error (exit 2) is a tool result with `isError: true` and the CLI's message. Unknown tools or arguments are JSON-RPC errors `-32602`.
+`repos` is a list of repository roots (each becomes a `--repo`). Each call runs the CLI command with `--json` and returns its stdout as one text content item. Findings (CLI exit 1) are a normal result; a usage or input error (exit 2) is a tool result with `isError: true` and the CLI's message. Unknown tools or arguments are JSON-RPC errors `-32602`.
 
 Client configuration (any MCP client that starts stdio servers):
 

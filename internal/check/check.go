@@ -89,8 +89,8 @@ type Result struct {
 // Run checks the plan's elements against the code under root. The values
 // are matched again against the code as it is now; anchors and plan tokens
 // come from the plan.
-func Run(plan []match.Element, rep *discover.Report, root string) (*Result, error) {
-	src, err := load(root)
+func Run(plan []match.Element, rep *discover.Report, roots ...string) (*Result, error) {
+	src, err := load(roots)
 	if err != nil {
 		return nil, err
 	}

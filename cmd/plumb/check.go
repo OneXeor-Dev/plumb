@@ -26,7 +26,8 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	planPath := fs.String("plan", "", "plan file: plumb matrix JSON with anchors filled")
-	repo := fs.String("repo", ".", "repository whose code is checked")
+	var repos repoList
+	fs.Var(&repos, "repo", "repository whose code is checked; repeat for several (default .)")
 	asJSON := fs.Bool("json", false, "print JSON")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -49,16 +50,15 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "plumb check: %s has no elements; pass the JSON of plumb matrix\n", *planPath)
 		return 2
 	}
-	if st, err := os.Stat(*repo); err != nil || !st.IsDir() {
-		fmt.Fprintf(stderr, "plumb check: %s is not a directory\n", *repo)
+	if !repos.valid("plumb check", stderr) {
 		return 2
 	}
-	rep, err := discover.Repo(*repo)
+	rep, err := discover.Repo(repos.roots()...)
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}
-	res, err := check.Run(plan.Elements, rep, *repo)
+	res, err := check.Run(plan.Elements, rep, repos.roots()...)
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2

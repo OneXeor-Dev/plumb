@@ -252,3 +252,19 @@ func TestIconInventory(t *testing.T) {
 		t.Errorf("icons = %v (shape drawable and launcher icon must be excluded)", got)
 	}
 }
+
+func TestSeveralRoots(t *testing.T) {
+	app, lib := t.TempDir(), t.TempDir()
+	write(t, app, "theme/Type.kt", "val AppTypography = Typography(titleSmall = TextStyle(fontSize = 16.sp))\n")
+	write(t, lib, "ui/Button.kt", "@Composable\nfun PrimaryButton() {}\n")
+	r, err := Repo(app, lib)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tk, ok := find(r, Android, "AppTypography.titleSmall", ""); !ok || tk.File != "theme/Type.kt" {
+		t.Fatalf("app token: %+v %v", tk, ok)
+	}
+	if tk, ok := find(r, Android, "PrimaryButton", ""); !ok || tk.File != filepath.ToSlash(filepath.Join(lib, "ui/Button.kt")) {
+		t.Fatalf("library token must carry its root: %+v %v", tk, ok)
+	}
+}

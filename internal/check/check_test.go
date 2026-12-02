@@ -269,3 +269,19 @@ func TestSwiftEdgeSetsAreNotValues(t *testing.T) {
 }
 
 func figmaProp(name, v string) figma.Prop { return figma.Prop{Prop: name, Value: v} }
+
+func TestAnchorIntoSecondRoot(t *testing.T) {
+	app := repo(t, map[string]string{"S.kt": spacing})
+	lib := repo(t, map[string]string{"Row.kt": "@Composable\nfun Row() {\n Column(verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {}\n}\n"})
+	rep, err := discover.Repo(app, lib)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Run(gapElement(filepath.ToSlash(filepath.Join(lib, "Row.kt"))+"#Row", nil), rep, app, lib)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := keys(r.Findings); !reflect.DeepEqual(got, []key{{WrongToken, "1", "gap", discover.Android}}) {
+		t.Fatalf("findings = %+v checks = %+v", r.Findings, r.Checks)
+	}
+}
