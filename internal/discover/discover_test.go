@@ -75,8 +75,10 @@ func TestLocalsAndCommentsIgnored(t *testing.T) {
 	write(t, root, "Screen.kt", "// val a = 1.dp\n@Composable\nfun Screen() {\n val local = 5.dp\n}\n")
 	write(t, root, "Screen.swift", "struct S: View {\n  let pad: CGFloat = 9\n  var body: some View { Text(\"\") }\n}\n")
 	r, _ := Repo(root)
-	if len(r.Tokens) != 0 {
-		t.Fatalf("tokens = %+v", r.Tokens)
+	for _, tk := range r.Tokens {
+		if tk.Category != Component {
+			t.Fatalf("token from a local or a comment: %+v", tk)
+		}
 	}
 }
 
@@ -177,5 +179,76 @@ func TestCommonMainTokensCountForIOSWhenSwiftUsesThem(t *testing.T) {
 	}
 	if _, ok := find(r, Android, "AppSpacing.md", ""); !ok {
 		t.Error("commonMain token must still count for Android")
+	}
+}
+
+func TestComponentInventory(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "ui/Button.kt", `@Composable
+fun PrimaryButton(text: String, onClick: () -> Unit) { Text(text) }
+
+@Composable
+internal fun RowScope.ToolbarAction(icon: Int) {}
+
+@Composable
+private fun Hidden() {}
+
+@Preview(name = "x")
+@Composable
+fun PrimaryButtonPreview() { PrimaryButton("a") {} }
+
+@Composable
+fun rememberThing(): Int = 1
+
+fun NotComposable() {}
+`)
+	write(t, root, "ios/Button.swift", `struct PrimaryButton: View {
+  var body: some View { Text("") }
+}
+private struct Hidden: View { var body: some View { Text("") } }
+struct PrimaryButton_Previews: PreviewProvider { static var previews: some View { PrimaryButton() } }
+struct Model: Codable {}
+`)
+	r, _ := Repo(root)
+	var got []string
+	for _, tk := range r.Tokens {
+		if tk.Category == Component {
+			got = append(got, string(tk.Platform)+" "+tk.Name)
+		}
+	}
+	want := []string{"android PrimaryButton", "android ToolbarAction", "ios PrimaryButton"}
+	if len(got) != len(want) {
+		t.Fatalf("components = %v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("components = %v, want %v", got, want)
+		}
+	}
+}
+
+func TestIconInventory(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "app/src/main/res/drawable/ic_close.xml", `<?xml version="1.0"?><vector android:width="24dp"/>`)
+	write(t, root, "app/src/main/res/drawable-hdpi/photo.png", "x")
+	write(t, root, "app/src/main/res/drawable/bg_card.xml", `<shape/>`)
+	write(t, root, "app/src/main/res/mipmap-hdpi/ic_launcher.png", "x")
+	write(t, root, "shared/src/commonMain/composeResources/drawable/arrow_back.xml", `<vector/>`)
+	write(t, root, "ios/App/Assets.xcassets/Close.imageset/Contents.json", `{}`)
+	write(t, root, "ios/App/Assets.xcassets/custom.star.symbolset/Contents.json", `{}`)
+	r, _ := Repo(root)
+	got := map[string]bool{}
+	for _, tk := range r.Tokens {
+		if tk.Category == Icon {
+			got[string(tk.Platform)+" "+tk.Qualified] = true
+		}
+	}
+	for _, w := range []string{"android R.drawable.ic_close", "android R.drawable.photo", "android Res.drawable.arrow_back", "ios Close", "ios custom.star"} {
+		if !got[w] {
+			t.Errorf("missing %s in %v", w, got)
+		}
+	}
+	if len(got) != 5 {
+		t.Errorf("icons = %v (shape drawable and launcher icon must be excluded)", got)
 	}
 }

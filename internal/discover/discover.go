@@ -35,6 +35,8 @@ const (
 	Spacing   Category = "spacing"
 	Radius    Category = "radius"
 	Dimension Category = "dimension"
+	Icon      Category = "icon"      // an image asset (drawable, image set, symbol set)
+	Component Category = "component" // a composable or SwiftUI view; Value is empty
 )
 
 // Token is one design-system value declared in code.
@@ -125,6 +127,10 @@ func Repo(root string) (*Report, error) {
 			if src, err := os.ReadFile(path); err == nil {
 				c.androidValues(rel, src)
 			}
+		case isDrawable(rel):
+			c.androidDrawable(rel, path)
+		case isAssetSet(rel):
+			c.assetSet(rel)
 		case strings.HasSuffix(rel, "/Contents.json") && strings.Contains(rel, ".colorset/"):
 			if src, err := os.ReadFile(path); err == nil {
 				c.colorset(rel, src)
@@ -224,7 +230,7 @@ func isCommonSource(rel string) bool {
 // factory function, or `<File>Kt` for a top-level declaration).
 func (c *collector) shareWithSwift(swiftIdents map[string]bool) {
 	for _, t := range c.tokens {
-		if t.Platform != Android || !isCommonSource(t.File) {
+		if t.Platform != Android || !isCommonSource(t.File) || t.Category == Icon || t.Category == Component {
 			continue
 		}
 		holder := strings.SplitN(t.Qualified, ".", 2)[0]
@@ -333,7 +339,7 @@ func (c *collector) report() *Report {
 		r.Unresolved = []Unresolved{}
 	}
 	for _, p := range []Platform{Android, IOS} {
-		for _, cat := range []Category{Type, Colour, Spacing, Radius, Dimension} {
+		for _, cat := range []Category{Type, Colour, Spacing, Radius, Dimension, Icon, Component} {
 			e := Entry{Platform: p, Category: cat}
 			files := map[string]bool{}
 			for _, t := range r.Tokens {

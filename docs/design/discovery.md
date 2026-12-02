@@ -11,15 +11,15 @@ Output is a `TokenSet`: tokens `{category, name, qualifiedName, value, file, lin
 | Compose | type | `Typography(name = TextStyle(...))`, `val name = TextStyle(...)`, data-class instances whose properties are `TextStyle` |
 | Compose | colour | `lightColorScheme(...)`/`darkColorScheme(...)` args, `val name = Color(0xAARRGGBB)` in objects/classes/top level |
 | Compose | spacing, radius | `val name = N.dp` inside an object/class, `RoundedCornerShape(N.dp)` vals; the category comes from the enclosing declaration or file name containing the words space/spacing/padding/dimen or radius/corner/shape, otherwise `dimension` (eligible for both) |
-| Compose | component | `@Composable fun Name(` (public/internal) |
-| Compose | icon | `res/drawable*/*.xml` vectors |
+| Compose | component | `@Composable fun Name(` or `fun Receiver.Name(`, public or internal, name upper-case; previews (an annotation starting with `Preview`) excluded |
+| Android | icon | files directly in `res/drawable*/` or `composeResources/drawable*/`: vector XML (root `<vector>`), `.png`, `.webp`, `.jpg`, `.svg`; `R.drawable.x` / `Res.drawable.x`; `mipmap*` excluded |
 | Android resources | colour, spacing, radius | `res/values*/colors.xml` `<color name>`, `res/values*/dimens.xml` `<dimen name>` (`dp`; category by the same word rule); qualifiers such as `values-night` kept as modes |
-| Kotlin Multiplatform DS | all | declarations in a `commonMain` source set count for Android, and also for iOS when Swift code in the repo references the declaration that holds them (the object or factory function, or `<File>Kt` for a top-level declaration) |
+| Kotlin Multiplatform DS | all | declarations in a `commonMain` source set count for Android, and also for iOS (except components: a composable is not a SwiftUI view) when Swift code in the repo references the declaration that holds them (the object or factory function, or `<File>Kt` for a top-level declaration) |
 | SwiftUI | type | `static let name = Font.system(size:weight:)` / `.custom(_, size:)` in `extension Font` or enum/struct |
 | SwiftUI | colour | `static let name = Color(...)` (hex/RGB literals), `.xcassets/**/*.colorset/Contents.json` |
 | SwiftUI | spacing, radius | `static let name: CGFloat = N` in enum/struct, same category rule |
-| SwiftUI | component | `struct Name: View` |
-| SwiftUI | icon / image | `*.imageset`, `*.symbolset` |
+| SwiftUI | component | non-private `struct Name: … View …` (preview providers conform to `PreviewProvider`, not `View`) |
+| iOS | icon | `*.imageset`, `*.symbolset` in an asset catalog; name = the set name |
 
 ## How
 - A small hand-written lexer per language produces tokens with positions and handles comments, string literals and balanced brackets. Patterns run over the token stream, not regex over raw text.

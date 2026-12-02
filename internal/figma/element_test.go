@@ -130,3 +130,47 @@ func TestExpandWalksIntoInstances(t *testing.T) {
 		t.Fatalf("instance child missing with expand: %v", els)
 	}
 }
+
+func TestIcons(t *testing.T) {
+	resp, err := LoadFile("../../testdata/figma/toolbar.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	els, err := Elements(resp, []string{"2:1"}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	var ids []string
+	for _, e := range els {
+		ids = append(ids, e.ID)
+		v := string(e.Kind)
+		for _, p := range e.Props {
+			if p.Prop == "icon" || p.Prop == "component" {
+				v += " " + p.Value
+			}
+		}
+		got[e.ID] = v
+	}
+	want := map[string]string{
+		"2:10": "icon Icons/Arrow Back",            // vector-only instance, set name
+		"2:11": "icon Icons/Close",                 // vector + empty bounds rectangle
+		"2:12": "icon search",                      // ligature in an icon font
+		"2:13": "icon",                             // bare drawing: identity unknown
+		"2:16": "icon",                             // private-use glyph: identity unknown
+		"2:20": "component Buttons/Primary Button", // has text: a component
+		"2:21": "component Badge",                  // has text
+		"2:22": "component Divider",                // shapes but no vector
+		"2:23": "text",                             // not an icon-font family
+	}
+	for id, w := range want {
+		if got[id] != w {
+			t.Errorf("%s = %q, want %q", id, got[id], w)
+		}
+	}
+	for _, id := range ids {
+		if id == "I2:10;1:1" || id == "2:14" || id == "I2:11;1:2" {
+			t.Errorf("shapes inside an icon must not be elements: %s", id)
+		}
+	}
+}

@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Icons in Figma: an element of kind `icon` for a vector-only component
+  instance (identity = component set name), an icon-font ligature (identity
+  = the glyph name) or a bare drawing (identity unknown). An icon's shapes
+  are no longer reported as containers.
+- `plumb discover` lists icons (Android drawables, asset-catalog image and
+  symbol sets) and components (composables, SwiftUI views; previews and
+  private declarations excluded).
+
 ## [0.2.0] — 2026-12-01
 
 The check.

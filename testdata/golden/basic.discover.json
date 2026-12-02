@@ -119,6 +119,15 @@
     },
     {
       "platform": "android",
+      "category": "component",
+      "name": "Card",
+      "qualified": "Card",
+      "value": "",
+      "file": "android/ui/src/main/java/app/theme/Spacing.kt",
+      "line": 16
+    },
+    {
+      "platform": "android",
       "category": "type",
       "name": "titleSmall",
       "qualified": "AppTypography.titleSmall",
@@ -301,6 +310,15 @@
       "value": "10",
       "file": "ios/App/Theme/Theme.swift",
       "line": 22
+    },
+    {
+      "platform": "ios",
+      "category": "component",
+      "name": "CardView",
+      "qualified": "CardView",
+      "value": "",
+      "file": "ios/App/Theme/Theme.swift",
+      "line": 25
     }
   ],
   "unresolved": [
@@ -380,6 +398,21 @@
       ]
     },
     {
+      "platform": "android",
+      "category": "icon",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "component",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "android/ui/src/main/java/app/theme/Spacing.kt"
+      ]
+    },
+    {
       "platform": "ios",
       "category": "type",
       "status": "found",
@@ -421,6 +454,21 @@
       "category": "dimension",
       "status": "none",
       "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "icon",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "component",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "ios/App/Theme/Theme.swift"
+      ]
     }
   ]
 }

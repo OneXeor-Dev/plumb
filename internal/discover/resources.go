@@ -3,6 +3,7 @@ package discover
 import (
 	"encoding/json"
 	"encoding/xml"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -139,4 +140,67 @@ func lineIndex(src string) func(string) int {
 		}
 		return strings.Count(src[:i], "\n") + 1
 	}
+}
+
+// isDrawable reports a file directly in an Android drawable directory
+// (res/drawable*, composeResources/drawable*). Launcher icons live in
+// mipmap* and are not part of the design system.
+func isDrawable(rel string) bool {
+	dir := filepath.Base(filepath.Dir(rel))
+	parent := filepath.Base(filepath.Dir(filepath.Dir(rel)))
+	if dir != "drawable" && !strings.HasPrefix(dir, "drawable-") {
+		return false
+	}
+	if parent != "res" && parent != "composeResources" {
+		return false
+	}
+	switch filepath.Ext(rel) {
+	case ".xml", ".png", ".webp", ".jpg", ".svg":
+		return true
+	}
+	return false
+}
+
+// androidDrawable records a drawable as an icon. An XML drawable counts
+// only when it is a vector; shapes and selectors are not pictures.
+func (c *collector) androidDrawable(rel, path string) {
+	if filepath.Ext(rel) == ".xml" {
+		f, err := os.Open(path)
+		if err != nil {
+			return
+		}
+		defer f.Close()
+		dec := xml.NewDecoder(f)
+		for {
+			tok, err := dec.Token()
+			if err != nil {
+				return
+			}
+			if se, ok := tok.(xml.StartElement); ok {
+				if se.Name.Local != "vector" {
+					return
+				}
+				break
+			}
+		}
+	}
+	name := strings.TrimSuffix(filepath.Base(rel), filepath.Ext(rel))
+	ns := "R.drawable."
+	if filepath.Base(filepath.Dir(filepath.Dir(rel))) == "composeResources" {
+		ns = "Res.drawable."
+	}
+	c.add(Token{Platform: Android, Category: Icon, Name: name, Qualified: ns + name, File: rel, Line: 1})
+}
+
+// isAssetSet reports the Contents.json of an asset-catalog image or symbol set.
+func isAssetSet(rel string) bool {
+	dir := filepath.Dir(rel)
+	return filepath.Base(rel) == "Contents.json" && strings.Contains(rel, ".xcassets/") &&
+		(strings.HasSuffix(dir, ".imageset") || strings.HasSuffix(dir, ".symbolset"))
+}
+
+func (c *collector) assetSet(rel string) {
+	set := filepath.Base(filepath.Dir(rel))
+	name := strings.TrimSuffix(set, filepath.Ext(set))
+	c.add(Token{Platform: IOS, Category: Icon, Name: name, Qualified: name, File: rel, Line: 1})
 }

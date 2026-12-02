@@ -9,7 +9,7 @@ Top level (`--json`), `schema: 1`:
 | Field | Type | Notes |
 |---|---|---|
 | `source` | `{figma_key, nodes[], version, cache}` | key omitted with `--figma-json` |
-| `discovery` | `[{platform, category, status, count, files[], unresolved[]}]` | status: `found`/`none`/`partial` |
+| `discovery` | `[{platform, category, status, count, files[], unresolved[]}]` | status: `found`/`none`/`partial`; categories `type`, `colour`, `spacing`, `radius`, `dimension`, `icon`, `component` |
 | `situations` | `[{platform, category, situation}]` | |
 | `elements` | `[Element]` | |
 | `drift` | `[Drift]` | see situations.md |
@@ -24,7 +24,7 @@ Top level (`--json`), `schema: 1`:
 |---|---|
 | `id`, `path`, `kind` | Figma node id, layer path, `text`/`container`/`icon`/`image`/`component` |
 | `text` | characters of a text element |
-| `props[]` | `{prop, value, figma_name?, variable_id?, refs: {android?: Ref, ios?: Ref}, plan?: {android?, ios?}}`; prop ∈ `type`, `fill`, `stroke`, `padding_top/right/bottom/left`, `gap`, `radius`, `component`; `plan` is written by the caller: the token to use on that platform |
+| `props[]` | `{prop, value, figma_name?, variable_id?, refs: {android?: Ref, ios?: Ref}, plan?: {android?, ios?}}`; prop ∈ `type`, `fill`, `stroke`, `padding_top/right/bottom/left`, `gap`, `radius`, `component`, `icon` (icon identity, only when known); `plan` is written by the caller: the token to use on that platform |
 | `anchors` | `{android, ios}`: empty from `matrix`; the caller writes `path#Symbol`; `check` output shows the anchor used, `file:line (text)` when derived from the text |
 
 `Ref`: `{match, token?, value?, file?, line?, candidates[]?}`.

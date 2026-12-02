@@ -1,0 +1,254 @@
+{
+  "name": "Fixture file",
+  "version": "200",
+  "nodes": {
+    "2:1": {
+      "document": {
+        "id": "2:1",
+        "name": "Toolbar",
+        "type": "FRAME",
+        "layoutMode": "HORIZONTAL",
+        "itemSpacing": 8,
+        "children": [
+          {
+            "id": "2:10",
+            "name": "Back",
+            "type": "INSTANCE",
+            "componentId": "C:back",
+            "children": [
+              {
+                "id": "I2:10;1:1",
+                "name": "Vector",
+                "type": "VECTOR",
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0,
+                      "g": 0,
+                      "b": 0,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2:11",
+            "name": "Close",
+            "type": "INSTANCE",
+            "componentId": "C:close",
+            "children": [
+              {
+                "id": "I2:11;1:1",
+                "name": "Frame",
+                "type": "FRAME",
+                "children": [
+                  {
+                    "id": "I2:11;1:2",
+                    "name": "Vector",
+                    "type": "VECTOR",
+                    "fills": [
+                      {
+                        "type": "SOLID",
+                        "color": {
+                          "r": 0,
+                          "g": 0,
+                          "b": 0,
+                          "a": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "I2:11;1:3",
+                    "name": "Bounds",
+                    "type": "RECTANGLE",
+                    "fills": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2:12",
+            "name": "Search",
+            "type": "TEXT",
+            "characters": "search",
+            "style": {
+              "fontFamily": "Material Symbols Outlined",
+              "fontWeight": 400,
+              "fontSize": 24,
+              "lineHeightPx": 24
+            }
+          },
+          {
+            "id": "2:13",
+            "name": "Logo",
+            "type": "GROUP",
+            "children": [
+              {
+                "id": "2:14",
+                "name": "Vector",
+                "type": "VECTOR",
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0,
+                      "g": 0,
+                      "b": 0,
+                      "a": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "2:15",
+                "name": "Vector",
+                "type": "VECTOR",
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0,
+                      "g": 0,
+                      "b": 0,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2:16",
+            "name": "Glyph",
+            "type": "TEXT",
+            "characters": "\ue001",
+            "style": {
+              "fontFamily": "Custom Glyphs",
+              "fontWeight": 400,
+              "fontSize": 20,
+              "lineHeightPx": 20
+            }
+          },
+          {
+            "id": "2:20",
+            "name": "Submit",
+            "type": "INSTANCE",
+            "componentId": "C:submit",
+            "children": [
+              {
+                "id": "I2:20;1:1",
+                "name": "Label",
+                "type": "TEXT",
+                "characters": "Save",
+                "style": {
+                  "fontFamily": "Inter",
+                  "fontWeight": 600,
+                  "fontSize": 14,
+                  "lineHeightPx": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "2:21",
+            "name": "Badge",
+            "type": "INSTANCE",
+            "componentId": "C:badge",
+            "children": [
+              {
+                "id": "I2:21;1:1",
+                "name": "Dot",
+                "type": "ELLIPSE",
+                "fills": []
+              },
+              {
+                "id": "I2:21;1:2",
+                "name": "Count",
+                "type": "TEXT",
+                "characters": "3",
+                "style": {
+                  "fontFamily": "Inter",
+                  "fontWeight": 600,
+                  "fontSize": 10,
+                  "lineHeightPx": 12
+                }
+              }
+            ]
+          },
+          {
+            "id": "2:22",
+            "name": "Divider",
+            "type": "INSTANCE",
+            "componentId": "C:divider",
+            "children": [
+              {
+                "id": "I2:22;1:1",
+                "name": "Line",
+                "type": "RECTANGLE",
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0,
+                      "g": 0,
+                      "b": 0,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2:23",
+            "name": "Brand",
+            "type": "TEXT",
+            "characters": "brand",
+            "style": {
+              "fontFamily": "Awesome Font",
+              "fontWeight": 400,
+              "fontSize": 20,
+              "lineHeightPx": 20
+            }
+          }
+        ]
+      },
+      "components": {
+        "C:back": {
+          "name": "Arrow Back",
+          "componentSetId": "CS:icons_back"
+        },
+        "C:close": {
+          "name": "Icons/Close",
+          "componentSetId": ""
+        },
+        "C:submit": {
+          "name": "State=Default",
+          "componentSetId": "CS:primary"
+        },
+        "C:badge": {
+          "name": "Badge",
+          "componentSetId": ""
+        },
+        "C:divider": {
+          "name": "Divider",
+          "componentSetId": ""
+        }
+      },
+      "componentSets": {
+        "CS:icons_back": {
+          "name": "Icons/Arrow Back"
+        },
+        "CS:primary": {
+          "name": "Buttons/Primary Button"
+        }
+      },
+      "styles": {}
+    }
+  }
+}
