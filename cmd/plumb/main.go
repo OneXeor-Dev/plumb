@@ -23,7 +23,7 @@ var version = "dev"
 const usage = `plumb keeps mobile UI code true to a Figma design.
 
 Usage:
-  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>]... [--expand] [--json] [--refresh]
+  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>]... [--expand] [--variables <file>] [--json] [--refresh]
   plumb check --plan <file> [--repo <dir>]... [--json]
   plumb discover [--repo <dir>]... [--json]
   plumb mcp          (MCP server over stdio: plumb_matrix, plumb_check, plumb_discover)
@@ -105,6 +105,7 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	var repos repoList
 	fs.Var(&repos, "repo", "repository whose design system the values are matched to; repeat for a design system split across repositories (default .)")
 	expand := fs.Bool("expand", false, "also report layers inside component instances")
+	varsFile := fs.String("variables", "", "JSON object of Figma variable name -> value (e.g. saved get_variable_defs output); names properties bound to variables")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -122,6 +123,14 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
+	}
+	if *varsFile != "" {
+		vars, err := figma.LoadVariables(*varsFile)
+		if err != nil {
+			fmt.Fprintln(stderr, "plumb:", err)
+			return 2
+		}
+		vars.Name(elements)
 	}
 	if !repos.valid("plumb matrix", stderr) {
 		return 2
