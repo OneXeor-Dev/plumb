@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-04
+
+Split design systems and variable names.
+
 ### Added
 
 - `--repo` repeats for `matrix`, `check` and `discover`: a design system
