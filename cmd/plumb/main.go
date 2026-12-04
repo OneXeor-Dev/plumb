@@ -105,7 +105,7 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	var repos repoList
 	fs.Var(&repos, "repo", "repository whose design system the values are matched to; repeat for a design system split across repositories (default .)")
 	expand := fs.Bool("expand", false, "also report layers inside component instances")
-	varsFile := fs.String("variables", "", "JSON object of Figma variable name -> value (e.g. saved get_variable_defs output); names properties bound to variables")
+	varsFile := fs.String("variables", "", "Figma variable names: JSON of variable id -> name (figma-plugin/ export) and/or name -> value; names properties bound to variables")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}

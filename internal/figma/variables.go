@@ -9,29 +9,41 @@ import (
 	"github.com/OneXeor-Dev/plumb/internal/canon"
 )
 
-// Variables maps a Figma variable name to its canonical value. The REST API
-// gives a bound property only the variable's id; the name comes from a file
-// the caller saves, e.g. the Figma MCP server's get_variable_defs output:
+// Variables names properties bound to Figma variables. The REST API gives a
+// bound property only the variable's id; the names come from a file the
+// caller saves, in either of two shapes (they may be mixed):
 //
-//	{"Surface/Raised": "#F4F6F8", "spacing/sm": "8"}
-type Variables map[string]string
+//	{"VariableID:1:2": "Surface/Raised"}           id -> name (figma-plugin/ export): exact
+//	{"Surface/Raised": "#F4F6F8", "spacing/sm": "8"}  name -> value: by unique value
+type Variables struct {
+	ByID    map[string]string // variable id -> name
+	ByValue map[string]string // name -> canonical value
+}
 
-// LoadVariables reads a JSON object of name -> value. Colours are #RRGGBB or
-// #RRGGBBAA, numbers are plain; other values (text styles, effects) are
+const idPrefix = "VariableID:"
+
+// LoadVariables reads the file. In name -> value entries colours are #RRGGBB
+// or #RRGGBBAA and numbers are plain; other values (text styles, effects) are
 // ignored.
 func LoadVariables(path string) (Variables, error) {
 	src, err := os.ReadFile(path)
 	if err != nil {
-		return nil, err
+		return Variables{}, err
 	}
 	var raw map[string]any
 	if err := json.Unmarshal(src, &raw); err != nil {
-		return nil, fmt.Errorf("figma: variables file %s: %v", path, err)
+		return Variables{}, fmt.Errorf("figma: variables file %s: %v", path, err)
 	}
-	vars := Variables{}
-	for name, v := range raw {
+	vars := Variables{ByID: map[string]string{}, ByValue: map[string]string{}}
+	for k, v := range raw {
+		if strings.HasPrefix(k, idPrefix) {
+			if name, ok := v.(string); ok && strings.TrimSpace(name) != "" {
+				vars.ByID[k] = strings.TrimSpace(name)
+			}
+			continue
+		}
 		if c, ok := variableValue(v); ok {
-			vars[name] = c
+			vars.ByValue[k] = c
 		}
 	}
 	return vars, nil
@@ -70,14 +82,14 @@ func figmaHex(s string) (string, bool) {
 	return "", false
 }
 
-// Name gives a property bound to a variable the name of the one variable of
-// the same kind whose value equals the property's. A property with no bound
-// variable keeps no name (its value was typed in, not taken from a variable),
-// and two variables with that value leave it unnamed. It returns how many
-// properties were named.
+// Name gives a property bound to a variable its variable's name: by id when
+// the file lists the id, otherwise the one variable whose value equals the
+// property's. A property with no bound variable keeps no name (its value was
+// typed in, not taken from a variable), and two variables with that value
+// leave it unnamed. It returns how many properties were named.
 func (vars Variables) Name(els []Element) int {
 	byValue := map[string][]string{}
-	for name, v := range vars {
+	for name, v := range vars.ByValue {
 		byValue[v] = append(byValue[v], name)
 	}
 	named := 0
@@ -87,7 +99,10 @@ func (vars Variables) Name(els []Element) int {
 			if p.FigmaName != "" || p.VariableID == "" || !nameable(p.Prop) {
 				continue
 			}
-			if names := byValue[p.Value]; len(names) == 1 {
+			if name, ok := vars.ByID[p.VariableID]; ok {
+				p.FigmaName = name
+				named++
+			} else if names := byValue[p.Value]; len(names) == 1 {
 				p.FigmaName = names[0]
 				named++
 			}

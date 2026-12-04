@@ -31,32 +31,30 @@ Input is either `--figma <key>:<node>[,<node>…]` (or a Figma URL) with a token
 
 ## Variable names without Enterprise
 
-`plumb matrix --variables vars.json` reads a JSON object of variable name ->
-value, for example the output of the Figma MCP server's `get_variable_defs`
-tool for the frame (available on every plan):
+`plumb matrix --variables vars.json` reads variable names from a JSON object
+in either shape (they may be mixed in one file):
 
 ```json
+{"VariableID:a1b2/12:3": "Surface/Raised"}
 {"Surface/Raised": "#F4F6F8", "spacing/sm": "8"}
 ```
 
-A colour or length property bound to a variable gets the name of the one
-variable with exactly its value, and is then matched to code by name.
+- **id -> name** (exact). The plugin in [`figma-plugin/`](../../figma-plugin)
+  writes it: it collects the variable ids bound in the selection (or the
+  current page) and resolves each with the Plugin API, which reads variables
+  on every plan. The ids are the ones the REST API puts in `boundVariables`,
+  library variables included, so no matching is involved.
+- **name -> value** (e.g. the Figma MCP server's `get_variable_defs`): a
+  property gets the name of the one variable with exactly its value.
 
-- A property with no bound variable gets no name: its value was typed in.
+Rules for both:
+
+- Only colour and length properties bound to a variable are named; a value
+  typed in gets no name. Type is not named: one text style binds several
+  variables.
+- A named style on the layer wins; an id entry wins over value matching.
 - Two variables with the same value leave the property unnamed (ambiguous).
-- A named style on the layer wins over a variable name.
-- Type is not named this way: one text style binds several variables.
 - Colours are `#RRGGBB` or `#RRGGBBAA` (alpha last); other values are ignored.
-- **Walk:** skip invisible nodes and masks.
-- **Kind:**
-  - `TEXT` → text. A `TEXT` is an icon when its characters are all private-use code points (identity unknown), or one lower-case ligature name (`[a-z0-9_]+`) in a font whose family contains `icons` or `symbols` (identity = the characters).
-  - `INSTANCE` whose visible subtree is vector-only → icon; identity = the component set name, else the component name. Vector-only: every visible leaf is a shape (`VECTOR`, `BOOLEAN_OPERATION`, `ELLIPSE`, `LINE`, `STAR`, `REGULAR_POLYGON`, `RECTANGLE`), at least one is a vector, and there is no text, nested instance or image.
-  - Any other `INSTANCE` → component; its inner values are not expanded unless `--expand`, because the instance is drawn by a DS component.
-  - `VECTOR`/`BOOLEAN_OPERATION`, or a vector-only frame or group without auto-layout, outside an instance → icon with unknown identity: a layer name is not an icon name.
-  - An icon's shapes are not elements.
-  - Frames with auto-layout or own fill/stroke/radius → container.
-  - `IMAGE` fill → image.
-- Layer structure is reported as a path only; plumb infers no roles (button, input) from names.
 
 ## Decisions
 | Chosen | Rejected | Reason |

@@ -6,7 +6,7 @@ Screen/Card          1:10  padding_top     12                        Spacing.md 
                            padding_right   12                        Spacing.md (value)               Spacing.md (value)
                            padding_bottom  12                        Spacing.md (value)               Spacing.md (value)
                            padding_left    12                        Spacing.md (value)               Spacing.md (value)
-                           gap             spacing/sm 8              Spacing.sm (name)                Spacing.sm (name)
+                           gap             Spacing/sm 8              Spacing.sm (name)                Spacing.sm (name)
                            radius          10                        Shapes.card (value)              Radius.card (value)
                            fill            Surface/Raised #F4F6F8FF  SurfaceRaised (name)             Color.surfaceRaised (name)
 Screen/Card/Title    1:12  type            Title/S 16/24/600         AppTypography.titleSmall (name)  Font.titleSmall (name)

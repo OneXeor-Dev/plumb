@@ -1,0 +1,22 @@
+<style>
+  body { font: 12px sans-serif; margin: 8px; }
+  textarea { width: 100%; height: 280px; font: 11px monospace; }
+</style>
+<p id="summary">Reading variables…</p>
+<textarea id="out" readonly></textarea>
+<button id="save">Download plumb-variables.json</button>
+<script>
+  let json = "";
+  onmessage = (e) => {
+    const m = e.data.pluginMessage;
+    json = m.json;
+    document.getElementById("out").value = json;
+    document.getElementById("summary").textContent = m.summary;
+  };
+  document.getElementById("save").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = "plumb-variables.json";
+    a.click();
+  };
+</script>
