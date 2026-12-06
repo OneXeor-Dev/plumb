@@ -285,3 +285,30 @@ func TestAnchorIntoSecondRoot(t *testing.T) {
 		t.Fatalf("findings = %+v checks = %+v", r.Findings, r.Checks)
 	}
 }
+
+func TestPlanLookupByRole(t *testing.T) {
+	toks := []discover.Token{
+		{Name: "warningContainer", Qualified: "RedesignMoneymanExtendedColors.warningContainer", Value: "#FFE5CFFF"},
+		{Name: "onSurface", Qualified: "BrandColorScheme.moneyman.onSurface", Value: "#1E201EFF"},
+		{Name: "onSurface", Qualified: "BrandColorScheme.goPrestamo.onSurface", Value: "#25202EFF"},
+		{Name: "warning", Qualified: "BrandColorScheme.moneyman.warning", Value: "#FF8B2EFF"},
+		{Name: "warning", Qualified: "BrandColorScheme.goPrestamo.warning", Value: "#FF8B2EFF"},
+	}
+	cases := []struct{ name, figma, want string }{
+		{"RedesignExtendedColors.warningContainer", "#FFEDDEFF", "RedesignMoneymanExtendedColors.warningContainer"},
+		{"theme.colors.onSurface", "#25202EFF", "BrandColorScheme.goPrestamo.onSurface"},
+		{"theme.colors.onSurface", "#000000FF", ""},
+		{"theme.extended.warning", "#000000FF", "BrandColorScheme.moneyman.warning"},
+		{"theme.extended.nope", "#000000FF", ""},
+		{"warningContainer", "#000000FF", "RedesignMoneymanExtendedColors.warningContainer"},
+	}
+	for _, c := range cases {
+		got := ""
+		if tk := planLookup(c.name, discover.Colour, c.figma, toks); tk != nil {
+			got = tk.Qualified
+		}
+		if got != c.want {
+			t.Errorf("planLookup(%s, %s) = %q, want %q", c.name, c.figma, got, c.want)
+		}
+	}
+}
