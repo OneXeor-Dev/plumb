@@ -127,6 +127,8 @@ func (c *collector) swiftDecl(file string, toks []source.Token, i int, scopes []
 			} else {
 				c.skip(Unresolved{Platform: IOS, Category: Colour, Name: name, File: file, Line: line, Reason: "colour is not literal red/green/blue"})
 			}
+		default:
+			c.swiftHexArgs(file, args, qualified)
 		}
 		return close
 	}
@@ -160,6 +162,32 @@ func swiftCallee(toks []source.Token, k int) (string, int) {
 		return "", -1
 	}
 	return strings.Join(parts, "."), i
+}
+
+// swiftHexArgs reads a palette built by an initializer, one colour per
+// labelled 0xAARRGGBB argument of the call itself (as Compose Color(0x...)):
+//
+//	static let moneyman = BrandColorScheme(primary: 0xFF8F_DB15, warningContainer: 0xFFFF_E5CF)
+func (c *collector) swiftHexArgs(file string, args []source.Token, qualified string) {
+	depth := 0
+	for i := 0; i+2 < len(args); i++ {
+		switch {
+		case args[i].Is("(") || args[i].Is("[") || args[i].Is("{"):
+			depth++
+		case args[i].Is(")") || args[i].Is("]") || args[i].Is("}"):
+			depth--
+		}
+		if depth != 0 || args[i].Kind != source.Ident || !args[i+1].Is(":") || args[i+2].Kind != source.Number || (i > 0 && !args[i-1].Is(",")) {
+			continue
+		}
+		lit := args[i+2].Text
+		if !strings.HasPrefix(strings.ToLower(lit), "0x") || len(lit) != 10 || i+3 < len(args) && !args[i+3].Is(",") {
+			continue
+		}
+		if hex, ok := canon.ARGBHex(lit); ok {
+			c.add(Token{Platform: IOS, Category: Colour, Name: args[i].Text, Qualified: qualified + "." + args[i].Text, Value: hex, File: file, Line: args[i].Line})
+		}
+	}
 }
 
 // swiftFont reads size: N and weight: .w from Font.system/.custom args.

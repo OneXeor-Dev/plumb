@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A plan token named by a theme accessor (`RedesignExtendedColors.warningContainer`, `theme.colors.onSurface`) resolves by its role when no token has that qualified name; across several themes the one with the Figma value wins, else any when all hold the same value.
+- Swift palettes built by an initializer with labelled `0xAARRGGBB` arguments (`BrandColorScheme(primary: 0xFF8F_DB15, ...)`) are discovered as colour tokens.
+
 ## [0.5.0] — 2026-12-04
 
 Split design systems and variable names.

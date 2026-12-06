@@ -266,6 +266,41 @@ func lookup(name string, toks []discover.Token) *discover.Token {
 	return nil
 }
 
+// planLookup finds the token a plan names. A dotted name that is no token's
+// qualified name (a theme accessor: RedesignExtendedColors.warningContainer,
+// theme.colors.onSurface) falls back to its last part, the role; when several
+// themes (brands) declare that role, the one with Figma's value wins, else any
+// of them when they all hold the same value.
+func planLookup(name string, cat discover.Category, figma string, toks []discover.Token) *discover.Token {
+	if t := lookup(name, toks); t != nil {
+		return t
+	}
+	i := strings.LastIndex(name, ".")
+	if i < 0 {
+		return nil
+	}
+	var hits []*discover.Token
+	for k := range toks {
+		if toks[k].Name == name[i+1:] {
+			hits = append(hits, &toks[k])
+		}
+	}
+	if len(hits) == 0 {
+		return nil
+	}
+	for _, h := range hits {
+		if match.SameValue(cat, figma, h.Value) {
+			return h
+		}
+	}
+	for _, h := range hits[1:] {
+		if h.Value != hits[0].Value {
+			return nil
+		}
+	}
+	return hits[0]
+}
+
 // planFinding checks a plan row: the token must exist, and must not have
 // another value than Figma's while a token with Figma's value exists.
 func planFinding(el *match.Element, p match.Prop, cat discover.Category, pl discover.Platform, rep *discover.Report) *Finding {
@@ -276,7 +311,7 @@ func planFinding(el *match.Element, p match.Prop, cat discover.Category, pl disc
 	toks := match.Tokens(rep, pl, cat)
 	f := &Finding{Rule: PlanToken, ElementID: el.ID, Path: el.Path, Prop: p.Prop.Prop, Platform: pl,
 		Expected: Expected{Value: p.Value, FigmaName: p.FigmaName}, Actual: Actual{Token: name}}
-	t := lookup(name, toks)
+	t := planLookup(name, cat, p.Value, toks)
 	if t == nil {
 		f.Message = "the plan names " + name + ", which is not a " + string(cat) + " token on " + string(pl)
 		return f

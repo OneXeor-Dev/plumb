@@ -268,3 +268,29 @@ func TestSeveralRoots(t *testing.T) {
 		t.Fatalf("library token must carry its root: %+v %v", tk, ok)
 	}
 }
+
+func TestSwiftHexPalette(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "Palette.swift", `struct BrandColorScheme {
+    let primary: UInt32
+    static let moneyman = BrandColorScheme(
+        primary: 0xFF8F_DB15,
+        warningContainer: 0xFFFF_E5CF,
+        mask: 0xFF,
+        nested: Other(onSurface: 0xFF00_0000),
+        shifted: 0xFF00_0000 >> 8
+    )
+}
+`)
+	r, _ := Repo(root)
+	p, ok1 := find(r, IOS, "BrandColorScheme.moneyman.primary", "")
+	w, ok2 := find(r, IOS, "BrandColorScheme.moneyman.warningContainer", "")
+	if !ok1 || p.Value != "#8FDB15FF" || !ok2 || w.Value != "#FFE5CFFF" {
+		t.Fatalf("tokens = %+v", r.Tokens)
+	}
+	for _, q := range []string{"mask", "nested", "onSurface", "shifted"} {
+		if _, ok := find(r, IOS, "BrandColorScheme.moneyman."+q, ""); ok {
+			t.Errorf("%s must not be a colour token", q)
+		}
+	}
+}
