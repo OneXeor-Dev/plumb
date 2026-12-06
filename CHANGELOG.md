@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `plumb check` text output lists the elements first and the findings and summary last, so a reader that keeps only the tail (CI logs, agent check rows) sees every finding.
+
 ### Fixed
 - A plan token named by a theme accessor (`RedesignExtendedColors.warningContainer`, `theme.colors.onSurface`) resolves by its role when no token has that qualified name; across several themes the one with the Figma value wins, else any when all hold the same value.
 - Swift palettes built by an initializer with labelled `0xAARRGGBB` arguments (`BrandColorScheme(primary: 0xFF8F_DB15, ...)`) are discovered as colour tokens.

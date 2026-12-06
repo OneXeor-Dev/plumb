@@ -89,18 +89,19 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	return code
 }
 
+// printCheck prints the element list first and the summary and findings
+// last, so a reader that keeps only the tail of the output (a CI log, an
+// agent's check row) still sees every finding.
 func printCheck(w io.Writer, out CheckOutput, states map[string]string) {
-	s := out.Summary
-	fmt.Fprintf(w, "elements %d: ok %d, with findings %d, not checked %d\n", s.Elements, s.OK, s.Findings, s.NotChecked)
-	if len(out.Findings) > 0 {
-		fmt.Fprintln(w, "\nfindings:")
-		for _, f := range out.Findings {
-			at := ""
-			if f.Actual.File != "" {
-				at = fmt.Sprintf(" (%s:%d)", f.Actual.File, f.Actual.Line)
+	fmt.Fprintln(w, "elements:")
+	for _, el := range out.Elements {
+		fmt.Fprintf(w, "  %-11s %s %s", states[el.ID], el.ID, el.Path)
+		for _, p := range []discover.Platform{discover.Android, discover.IOS} {
+			if a := el.Anchors[p]; a != "" {
+				fmt.Fprintf(w, "  %s=%s", p, a)
 			}
-			fmt.Fprintf(w, "  %s %s %s %s %s: %s%s\n", f.Rule, f.Path, f.ElementID, f.Prop, f.Platform, f.Message, at)
 		}
+		fmt.Fprintln(w)
 	}
 	reasons := map[string]int{}
 	for _, c := range out.Checks {
@@ -119,14 +120,16 @@ func printCheck(w io.Writer, out CheckOutput, states map[string]string) {
 			fmt.Fprintf(w, "  %d  %s\n", reasons[k], k)
 		}
 	}
-	fmt.Fprintln(w, "\nelements:")
-	for _, el := range out.Elements {
-		fmt.Fprintf(w, "  %-11s %s %s", states[el.ID], el.ID, el.Path)
-		for _, p := range []discover.Platform{discover.Android, discover.IOS} {
-			if a := el.Anchors[p]; a != "" {
-				fmt.Fprintf(w, "  %s=%s", p, a)
+	if len(out.Findings) > 0 {
+		fmt.Fprintln(w, "\nfindings:")
+		for _, f := range out.Findings {
+			at := ""
+			if f.Actual.File != "" {
+				at = fmt.Sprintf(" (%s:%d)", f.Actual.File, f.Actual.Line)
 			}
+			fmt.Fprintf(w, "  %s %s %s %s %s: %s%s\n", f.Rule, f.Path, f.ElementID, f.Prop, f.Platform, f.Message, at)
 		}
-		fmt.Fprintln(w)
 	}
+	s := out.Summary
+	fmt.Fprintf(w, "\nelements %d: ok %d, with findings %d, not checked %d\n", s.Elements, s.OK, s.Findings, s.NotChecked)
 }

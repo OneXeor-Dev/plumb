@@ -1,16 +1,3 @@
-elements 9: ok 2, with findings 2, not checked 5
-
-findings:
-  WRONG_ICON Toolbar/Close 2:11 icon android: uses icon R.drawable.ic_star, expected R.drawable.ic_close (android/ui/src/main/java/app/ui/Toolbar.kt:21)
-  WRONG_ICON Toolbar/Close 2:11 icon ios: uses icon ArrowBack, expected Close (ios/App/UI/Toolbar.swift:20)
-  WRONG_ICON Toolbar/Search 2:12 icon android: uses icon Home, expected Icons.Filled.Search (android/ui/src/main/java/app/ui/Toolbar.kt:27)
-
-not checked (property x platform):
-  2  android: unanchored
-  1  android: unanchored: text not found in code
-  2  ios: unanchored
-  1  ios: unanchored: text not found in code
-
 elements:
   ok          2:10 Toolbar/Back  android=android/ui/src/main/java/app/ui/Toolbar.kt#BackAction  ios=ios/App/UI/Toolbar.swift#BackAction
   finding     2:11 Toolbar/Close  android=android/ui/src/main/java/app/ui/Toolbar.kt#CloseAction  ios=ios/App/UI/Toolbar.swift#CloseAction
@@ -21,3 +8,16 @@ elements:
   not-checked 2:21 Toolbar/Badge
   not-checked 2:22 Toolbar/Divider
   not-checked 2:23 Toolbar/Brand
+
+not checked (property x platform):
+  2  android: unanchored
+  1  android: unanchored: text not found in code
+  2  ios: unanchored
+  1  ios: unanchored: text not found in code
+
+findings:
+  WRONG_ICON Toolbar/Close 2:11 icon android: uses icon R.drawable.ic_star, expected R.drawable.ic_close (android/ui/src/main/java/app/ui/Toolbar.kt:21)
+  WRONG_ICON Toolbar/Close 2:11 icon ios: uses icon ArrowBack, expected Close (ios/App/UI/Toolbar.swift:20)
+  WRONG_ICON Toolbar/Search 2:12 icon android: uses icon Home, expected Icons.Filled.Search (android/ui/src/main/java/app/ui/Toolbar.kt:27)
+
+elements 9: ok 2, with findings 2, not checked 5
