@@ -312,3 +312,21 @@ func TestPlanLookupByRole(t *testing.T) {
 		}
 	}
 }
+
+func TestNotBuiltElementIsSkipped(t *testing.T) {
+	root := repo(t, map[string]string{
+		"S.kt":   spacing,
+		"Row.kt": "@Composable\nfun Row() {\n Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {}\n}\n",
+	})
+	els := gapElement("Row.kt#Row", map[discover.Platform]string{discover.Android: "Spacing.nope"})
+	els[0].NotBuilt = "drawn by the shared library"
+	r := run(t, root, els)
+	if len(r.Findings) != 0 || r.States["1"] != NotChecked || r.Summary.NotChecked != 1 {
+		t.Fatalf("findings=%+v states=%v summary=%+v", r.Findings, r.States, r.Summary)
+	}
+	for _, c := range r.Checks {
+		if c.Reason != "not built: drawn by the shared library" {
+			t.Fatalf("check = %+v", c)
+		}
+	}
+}

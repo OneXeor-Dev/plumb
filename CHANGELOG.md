@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A plan element may carry `not_built` (the reason): `plumb check` skips it, text ties included, and reports its properties as not checked with that reason.
+
 ### Changed
 - `plumb check` text output lists the elements first and the findings and summary last, so a reader that keeps only the tail (CI logs, agent check rows) sees every finding.
 

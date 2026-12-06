@@ -66,6 +66,9 @@ type Element struct {
 	Text    string                       `json:"text,omitempty"`
 	Anchors map[discover.Platform]string `json:"anchors"`
 	Props   []Prop                       `json:"props"`
+	// NotBuilt, set in a plan, is why the code does not build this element
+	// (the frame is only the closest design); check skips it, text ties included.
+	NotBuilt string `json:"not_built,omitempty"`
 }
 
 // Situation is the DS situation of one platform and category.

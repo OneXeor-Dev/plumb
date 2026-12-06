@@ -129,6 +129,10 @@ func Run(plan []match.Element, rep *discover.Report, roots ...string) (*Result, 
 		}
 	}
 	for i := range m.Elements {
+		if plan[i].NotBuilt != "" {
+			r.notBuilt(&m.Elements[i], plan[i].NotBuilt, rep)
+			continue
+		}
 		r.element(&m.Elements[i], plan[i].Anchors, rep, src)
 	}
 	return r, nil
@@ -139,6 +143,19 @@ type actual struct {
 	value string
 	line  int
 	set   bool
+}
+
+// notBuilt records every property of an element the plan marks not built as
+// not checked, with the plan's reason.
+func (r *Result) notBuilt(el *match.Element, reason string, rep *discover.Report) {
+	for _, p := range el.Props {
+		for _, pl := range rep.Platforms {
+			r.Checks = append(r.Checks, Check{ElementID: el.ID, Prop: p.Prop.Prop, Platform: pl, State: NotChecked, Reason: "not built: " + reason})
+		}
+	}
+	r.States[el.ID] = NotChecked
+	r.Summary.Elements++
+	r.Summary.NotChecked++
 }
 
 func (r *Result) element(el *match.Element, anchors map[discover.Platform]string, rep *discover.Report, src *code) {
