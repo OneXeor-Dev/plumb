@@ -1,0 +1,28 @@
+# plumb design-system contract (example; every name and path is a placeholder).
+# Put it at the repository root as plumb.toml, or pass it with --config.
+# Paths: absolute, ~/, or relative to the repository; globs * ? [...] and **;
+# a directory stands for every file under it; #Symbol keeps one declaration.
+
+[roles.android]
+color      = ["design-system/src/commonMain/kotlin/**/Colors.kt", "design-system/src/commonMain/kotlin/**/BrandColors.kt"]
+typography = ["design-system/src/commonMain/kotlin/**/Typography.kt"]
+spacing    = ["~/src/ui-kit/src/commonMain/kotlin/**/Spacing.kt#Spacing"]
+radius     = ["~/src/ui-kit/src/commonMain/kotlin/**/Corners.kt#Corners"]
+icon_size  = ["shared/src/commonMain/kotlin/**/IconSize.kt"]
+icons      = ["resources/src/commonMain/composeResources/drawable/ic_*.xml"]
+components = ["~/src/ui-kit/src/commonMain/kotlin"]
+
+[roles.ios]
+color      = ["ios/App/Resources/Colors.xcassets/**/*.colorset/Contents.json"]
+spacing    = ["~/src/ui-kit-ios/Sources/Tokens/Metrics.swift#Space"]
+radius     = ["~/src/ui-kit-ios/Sources/Tokens/Metrics.swift#Corner"]
+icon_size  = ["ios/App/IconSize.swift"]
+components = ["~/src/ui-kit-ios/Sources/Components"]
+
+[components]
+"Select all" = { android = "CheckboxWithText", ios = "CheckboxWithTextView" }
+"Card"       = { android = "ListBlock", ios = "ListBlockView" }
+"Buttons"    = { android = "PrimaryButton", ios = "PrimaryButton" }
+
+[policy]
+off_scale = "nearest+warn"   # or "error": off-scale values fail check

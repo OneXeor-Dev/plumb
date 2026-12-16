@@ -18,6 +18,7 @@ Matrix + anchors + repo ───────────────► check �
 | `internal/figma` | HTTP client, cache, node walk → `Element` | network, cache dir |
 | `internal/source` | lexer for Kotlin/Swift (comments, strings, balanced brackets) | none |
 | `internal/discover` | declaration patterns → `TokenSet`, component inventory | reads repo |
+| `internal/config` | design-system contract (`plumb.toml`): roles, component map, policy | reads the config and role files |
 | `internal/match` | name normalisation, value matching, situations, drift | none (pure) |
 | `internal/check` | anchors, usage extraction, rules | reads repo |
 | `internal/render` | JSON, text | stdout |
@@ -27,7 +28,7 @@ Matrix + anchors + repo ───────────────► check �
 ## How
 - `match` and the rule functions take values and return values; all file and network access sits at the edges.
 - `Matrix` is the single contract between `matrix` and `check`; it is also the plan format (see check.md).
-- No global state, no config required. An optional `.plumb.toml` holds hints only: `scan = [paths]`, `prefix = "App"`.
+- No global state, no config required. An optional design-system contract (`plumb.toml`, `internal/config`) names the files of each design-system role, maps Figma components to code components and sets the off-scale policy; see contract.md.
 
 ## Decisions
 | Chosen | Rejected | Reason |

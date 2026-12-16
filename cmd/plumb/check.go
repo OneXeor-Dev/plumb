@@ -29,6 +29,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	var repos repoList
 	fs.Var(&repos, "repo", "repository whose code is checked; repeat for several (default .)")
 	asJSON := fs.Bool("json", false, "print JSON")
+	cfgPath := fs.String("config", "", "design-system contract (default: plumb.toml at the root of the first --repo, when present)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -58,6 +59,11 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}
+	contract, err := applyContract(*cfgPath, repos.roots()[0], rep)
+	if err != nil {
+		fmt.Fprintln(stderr, "plumb:", err)
+		return 2
+	}
 	res, err := check.Run(plan.Elements, rep, repos.roots()...)
 	if err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
@@ -66,7 +72,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	m := res.Matrix
 	out := CheckOutput{
 		MatrixOutput: MatrixOutput{Schema: 1, Source: plan.Source, Discovery: rep.Summary, Situations: m.Situations,
-			Elements: m.Elements, Drift: m.Drift, DSCandidates: m.DSCandidates},
+			Elements: m.Elements, Drift: m.Drift, DSCandidates: m.DSCandidates, Contract: contract, Warnings: m.Warnings},
 		Findings: res.Findings, Checks: res.Checks, Summary: res.Summary,
 	}
 	if out.Situations == nil {

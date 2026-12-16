@@ -59,7 +59,7 @@ func (c *collector) kotlin(file, src string) {
 			}
 		case t.Is("fun"):
 			pending, pendingType = "", false
-			if inTypeBodies(stack) && !privateBefore(toks, i) {
+			if inTypeBodies(stack) && (c.role || !privateBefore(toks, i)) {
 				c.kotlinFactory(file, toks, i, names(stack))
 				c.composable(file, toks, i, annotations)
 			}
@@ -72,7 +72,7 @@ func (c *collector) kotlin(file, src string) {
 			if len(stack) > 0 {
 				stack = stack[:len(stack)-1]
 			}
-		case (t.Is("val") || t.Is("var")) && inTypeBodies(stack) && !privateBefore(toks, i):
+		case (t.Is("val") || t.Is("var")) && inTypeBodies(stack) && (c.role || !privateBefore(toks, i)):
 			annotations = nil
 			i = c.kotlinDecl(file, toks, i, names(stack))
 		}
@@ -170,6 +170,15 @@ func (c *collector) kotlinFactory(file string, toks []source.Token, i int, scope
 			}
 		}
 	}
+	qualified := strings.Join(append(append([]string{}, scopes...), name), ".")
+	if c.role && call >= 0 && call < len(toks) {
+		if base, open, ok := copyChain(toks, call); ok {
+			if close := source.Matching(toks, open); close > 0 {
+				c.copiedArgs(file, toks[open+1:close], base, qualified, scopes)
+			}
+			return
+		}
+	}
 	if call < 0 || call+1 >= len(toks) || toks[call].Kind != source.Ident || !toks[call+1].Is("(") {
 		return
 	}
@@ -177,7 +186,6 @@ func (c *collector) kotlinFactory(file string, toks []source.Token, i int, scope
 	if close < 0 {
 		return
 	}
-	qualified := strings.Join(append(append([]string{}, scopes...), name), ".")
 	c.namedArgs(file, toks[call+2:close], toks[call].Text, qualified, scopes)
 }
 
@@ -208,6 +216,22 @@ func (c *collector) kotlinDecl(file string, toks []source.Token, i int, scopes [
 	}
 	name := toks[i+1].Text
 	j := i + 2
+	if c.role {
+		// An extension property (`val Typography.labelBold: TextStyle
+		// get() = labelLarge.copy(...)`) is named by its last part, and its
+		// getter is its value.
+		for j+1 < len(toks) && toks[j].Is(".") && toks[j+1].Kind == source.Ident {
+			name = toks[j+1].Text
+			j += 2
+		}
+		k := j
+		for k < len(toks) && !toks[k].Is("=") && !toks[k].Is("get") && toks[k].Line == toks[i].Line {
+			k++
+		}
+		if k+3 < len(toks) && toks[k].Is("get") && toks[k+1].Is("(") && toks[k+2].Is(")") && toks[k+3].Is("=") {
+			j = k + 3
+		}
+	}
 	for j < len(toks) && !toks[j].Is("=") && toks[j].Line == toks[i].Line {
 		j++ // skip a type annotation
 	}
@@ -231,8 +255,33 @@ func (c *collector) kotlinExpr(file string, toks []source.Token, k int, name, qu
 		add(lengthCategory(name, scopes, file), canon.Num(v))
 		return k + 2
 	}
+	// In a role file a bare number (`val gap = 12f`) is a length too: the
+	// contract says what the file holds.
+	if c.role && t.Kind == source.Number && (k+1 >= len(toks) || toks[k+1].Line != line || toks[k+1].Is(",") || toks[k+1].Is(")")) {
+		if v, ok := canon.ParseNumber(t.Text); ok {
+			add(lengthCategory(name, scopes, file), canon.Num(v))
+		}
+		return k
+	}
 	if t.Kind != source.Ident {
 		return k
+	}
+	if c.role {
+		if base, open, ok := copyChain(toks, k); ok {
+			close := source.Matching(toks, open)
+			if close < 0 {
+				return k
+			}
+			args := toks[open+1 : close]
+			if parts, ok := textStyleCopy(args); ok {
+				segs := strings.Split(base, ".")
+				c.add(Token{Platform: Android, Category: Type, Name: name, Qualified: qualified, File: file, Line: line,
+					alias: segs[len(segs)-1], overlay: &parts})
+			} else {
+				c.copiedArgs(file, args, base, qualified, scopes)
+			}
+			return close
+		}
 	}
 	// Call: Ident ( args )
 	if k+1 < len(toks) && toks[k+1].Is("(") {
@@ -317,6 +366,16 @@ func (c *collector) namedArgs(file string, args []source.Token, callee, qualifie
 	}
 }
 
+// copiedArgs reads the arguments of a theme copy (`base.copy(name = ...)`):
+// the roles it names override the same roles of the base theme.
+func (c *collector) copiedArgs(file string, args []source.Token, base, qualified string, scopes []string) {
+	before := len(c.tokens)
+	c.namedArgs(file, args, base, qualified, scopes)
+	for t := before; t < len(c.tokens); t++ {
+		c.tokens[t].copied = true
+	}
+}
+
 // dpLiteral reads `N.dp` at toks[k].
 func dpLiteral(toks []source.Token, k int) (float64, bool) {
 	if k+2 >= len(toks) || toks[k].Kind != source.Number || !toks[k+1].Is(".") || !toks[k+2].Is("dp") {
@@ -325,9 +384,75 @@ func dpLiteral(toks []source.Token, k int) (float64, bool) {
 	return canon.ParseNumber(toks[k].Text)
 }
 
+// typeParts are the parts of a text style plumb compares; nil when unset.
+type typeParts struct {
+	size, lineHeight, weight *float64
+}
+
+// apply overlays the set parts on a canonical type value ("16/24/400").
+func (p typeParts) apply(value string) string {
+	parts := strings.Split(value, "/")
+	if len(parts) != 3 {
+		return value
+	}
+	for i, v := range []*float64{p.size, p.lineHeight, p.weight} {
+		if v != nil {
+			parts[i] = canon.Num(*v)
+		}
+	}
+	return strings.Join(parts, "/")
+}
+
+// copyChain reads `a.b().c.copy(` at toks[k]: a chain of names and empty
+// calls ending in `.copy(`. It returns the chain before copy ("a.b.c") and
+// the index of the "(" opening copy's arguments.
+func copyChain(toks []source.Token, k int) (string, int, bool) {
+	var parts []string
+	i := k
+	for i < len(toks) && toks[i].Kind == source.Ident {
+		if toks[i].Is("copy") && len(parts) > 0 && i+1 < len(toks) && toks[i+1].Is("(") {
+			return strings.Join(parts, "."), i + 1, true
+		}
+		parts = append(parts, toks[i].Text)
+		i++
+		if i+1 < len(toks) && toks[i].Is("(") && toks[i+1].Is(")") {
+			i += 2
+		}
+		if i >= len(toks) || !toks[i].Is(".") {
+			return "", 0, false
+		}
+		i++
+	}
+	return "", 0, false
+}
+
+// textStyleCopy reads the arguments of `style.copy(...)`: ok when they are
+// text-style arguments; parts holds the literal size, line height and weight.
+func textStyleCopy(args []source.Token) (typeParts, bool) {
+	styleArg := false
+	for i := 0; i+1 < len(args); i++ {
+		if args[i+1].Is("=") && (i == 0 || args[i-1].Is(",")) {
+			switch args[i].Text {
+			case "fontSize", "lineHeight", "fontWeight", "letterSpacing", "fontFamily", "fontStyle", "textDecoration":
+				styleArg = true
+			}
+		}
+	}
+	size, lh, weight := styleArgs(args)
+	return typeParts{size: size, lineHeight: lh, weight: weight}, styleArg
+}
+
 // textStyle reads fontSize, lineHeight and fontWeight from TextStyle args.
 func textStyle(args []source.Token) (string, bool) {
-	var size, lh, weight *float64
+	size, lh, weight := styleArgs(args)
+	if size == nil {
+		return "", false
+	}
+	return canon.Type(size, lh, weight), true
+}
+
+// styleArgs reads literal fontSize, lineHeight and fontWeight arguments.
+func styleArgs(args []source.Token) (size, lh, weight *float64) {
 	for i := 0; i+2 < len(args); i++ {
 		if !args[i+1].Is("=") {
 			continue
@@ -349,10 +474,7 @@ func textStyle(args []source.Token) (string, bool) {
 			}
 		}
 	}
-	if size == nil {
-		return "", false
-	}
-	return canon.Type(size, lh, weight), true
+	return size, lh, weight
 }
 
 // composeWeight reads FontWeight.Bold, FontWeight.W600 or FontWeight(600).

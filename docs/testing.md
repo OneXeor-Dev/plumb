@@ -23,6 +23,7 @@ testdata/
 | `drift` | same name, different value on one platform and on both |
 | `exotic` | computed tokens, unresolved aliases → partial discovery |
 | `defects` | one seeded defect per check rule, plus a clean twin |
+| `contract` | design-system contract: `testdata/projects/contract` with role files outside it (`testdata/contract-lib`), `testdata/contract/{nearest,error}.toml`, `figma/contract.json`; strict category, nearest+warn, error policy, component mapping, unmapped warning, path-not-found, and the same frame without a contract (golden) |
 
 ## How
 - Unit tests per package; table-driven tests for normalisation and value canonicalisation.

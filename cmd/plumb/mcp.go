@@ -30,29 +30,32 @@ var mcpTools = []mcpTool{
 			"figma_json_path": str("path to a saved GET /v1/files/:key/nodes response, instead of figma"),
 			"repos":           map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
 			"expand":          map[string]any{"type": "boolean", "description": "also report layers inside component instances"},
+			"config_path":     str("path to a design-system contract (plumb.toml): role files per platform, Figma components mapped to code components, off-scale policy; default plumb.toml at the root of the first repository"),
 			"variables_path":  str("path to a JSON object of Figma variable name -> value (e.g. the Figma MCP server's get_variable_defs output for the frame); names colours and lengths bound to variables, which the REST API gives only as ids"),
 		}},
 		command: "matrix",
-		flags:   map[string]string{"figma": "--figma", "figma_json_path": "--figma-json", "repos": "--repo", "expand": "--expand", "variables_path": "--variables"},
+		flags:   map[string]string{"figma": "--figma", "figma_json_path": "--figma-json", "repos": "--repo", "expand": "--expand", "variables_path": "--variables", "config_path": "--config"},
 	},
 	{
 		Name:        "plumb_check",
 		Description: "Check UI code against a plan (the plumb matrix JSON with anchors filled). Returns findings, per-property checks and a summary; anything not provable is reported as not checked with the reason.",
 		InputSchema: map[string]any{"type": "object", "required": []string{"plan_path"}, "properties": map[string]any{
-			"plan_path": str("path to the plan file"),
-			"repos":     map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
+			"plan_path":   str("path to the plan file"),
+			"config_path": str("path to the design-system contract (plumb.toml) used for the matrix; default plumb.toml at the root of the first repository"),
+			"repos":       map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
 		}},
 		command: "check",
-		flags:   map[string]string{"plan_path": "--plan", "repos": "--repo"},
+		flags:   map[string]string{"plan_path": "--plan", "repos": "--repo", "config_path": "--config"},
 	},
 	{
 		Name:        "plumb_discover",
 		Description: "List the design system found in a repository: text styles, colours, spacing, radius, icons and components for Android and iOS, with what could not be evaluated.",
 		InputSchema: map[string]any{"type": "object", "properties": map[string]any{
-			"repos": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
+			"repos":       map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "repository roots, the first one is the main repository (default: the server's working directory)"},
+			"config_path": str("path to a design-system contract (plumb.toml); default plumb.toml at the root of the first repository"),
 		}},
 		command: "discover",
-		flags:   map[string]string{"repos": "--repo"},
+		flags:   map[string]string{"repos": "--repo", "config_path": "--config"},
 	},
 }
 

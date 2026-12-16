@@ -166,7 +166,7 @@ func (r *Result) component(el *match.Element, p match.Prop, pl discover.Platform
 	var want *discover.Token
 	if name := p.Plan[pl]; name != "" {
 		want = lookup(name, comps)
-	} else if ref := p.Refs[pl]; ref != nil && ref.Match == match.ByName {
+	} else if ref := p.Refs[pl]; ref != nil && (ref.Match == match.ByName || ref.Match == match.Mapped) {
 		want = lookup(ref.Token, comps)
 	}
 	if want == nil {

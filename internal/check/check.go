@@ -19,6 +19,9 @@ const (
 	WrongToken = "WRONG_TOKEN"
 	Literal    = "LITERAL"
 	Parity     = "PARITY"
+	// OffScale is a value no token of its role has, under the contract
+	// policy "error", with no token chosen in the plan.
+	OffScale = "OFF_SCALE"
 )
 
 // States of a checked property and of an element.
@@ -202,6 +205,10 @@ func (r *Result) element(el *match.Element, anchors map[discover.Platform]string
 				r.Findings = append(r.Findings, *pf)
 				c.State, c.Reason = Failed, ""
 			}
+			if of := offScaleFinding(el, p, cat, pl, rep); of != nil {
+				r.Findings = append(r.Findings, *of)
+				c.State, c.Reason = Failed, ""
+			}
 			if f != nil {
 				r.add(*f)
 			}
@@ -260,10 +267,22 @@ func expected(p match.Prop, pl discover.Platform, toks []discover.Token) *discov
 	if name := p.Plan[pl]; name != "" {
 		return lookup(name, toks)
 	}
-	if ref := p.Refs[pl]; ref != nil && (ref.Match == match.ByName || ref.Match == match.ByValue) {
+	if ref := p.Refs[pl]; ref != nil && (ref.Match == match.ByName || ref.Match == match.ByValue || ref.Match == match.Nearest) {
 		return lookup(ref.Token, toks)
 	}
 	return nil
+}
+
+// offScaleFinding reports a value off the scale of a contract role under the
+// policy "error", unless the plan chose a token for it.
+func offScaleFinding(el *match.Element, p match.Prop, cat discover.Category, pl discover.Platform, rep *discover.Report) *Finding {
+	ref := p.Refs[pl]
+	if ref == nil || ref.Match != match.OffScale || p.Plan[pl] != "" || rep.Contract == nil || rep.Contract.Policy != "error" || !rep.Contract.Strict(pl, cat) {
+		return nil
+	}
+	return &Finding{Rule: OffScale, ElementID: el.ID, Path: el.Path, Prop: p.Prop.Prop, Platform: pl,
+		Expected: Expected{Value: p.Value, FigmaName: p.FigmaName},
+		Message:  fmt.Sprintf("no %s token has the Figma value %s (policy error)", cat, p.Value)}
 }
 
 // lookup finds a token by qualified name, or by plain name when unique.

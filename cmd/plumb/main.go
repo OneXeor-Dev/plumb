@@ -12,6 +12,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/OneXeor-Dev/plumb/internal/config"
 	"github.com/OneXeor-Dev/plumb/internal/discover"
 	"github.com/OneXeor-Dev/plumb/internal/figma"
 	"github.com/OneXeor-Dev/plumb/internal/match"
@@ -23,9 +24,9 @@ var version = "dev"
 const usage = `plumb keeps mobile UI code true to a Figma design.
 
 Usage:
-  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>]... [--expand] [--variables <file>] [--json] [--refresh]
-  plumb check --plan <file> [--repo <dir>]... [--json]
-  plumb discover [--repo <dir>]... [--json]
+  plumb matrix (--figma <file-key>:<node-id>[,<node-id>...] | --figma <url> | --figma-json <file>) [--repo <dir>]... [--expand] [--variables <file>] [--config <file>] [--json] [--refresh]
+  plumb check --plan <file> [--repo <dir>]... [--config <file>] [--json]
+  plumb discover [--repo <dir>]... [--config <file>] [--json]
   plumb mcp          (MCP server over stdio: plumb_matrix, plumb_check, plumb_discover)
   plumb scaffold --platform compose|swiftui (--figma <ref> | --figma-json <file>) [--expand]
   plumb version
@@ -33,6 +34,10 @@ Usage:
 A plan is the JSON of plumb matrix with anchors filled ("path/File.kt#Symbol")
 and, optionally, a token chosen per prop and platform ("plan": {"ios": "Spacing.md"}).
 check exits 1 when it finds a difference.
+
+--config names a design-system contract (default: plumb.toml at the root of
+the first --repo, when present): the files of each design-system role, Figma
+components mapped to code components, and the off-scale policy.
 
 FIGMA_TOKEN must hold a Figma personal access token for --figma.
 `
@@ -93,6 +98,10 @@ type MatrixOutput struct {
 	Elements     []match.Element     `json:"elements"`
 	Drift        []match.Drift       `json:"drift"`
 	DSCandidates []match.DSCandidate `json:"ds_candidates"`
+	// Contract is the design-system contract file used, Warnings what it
+	// reported (nearest tokens, unmapped components, off-scale values).
+	Contract string          `json:"contract,omitempty"`
+	Warnings []match.Warning `json:"warnings,omitempty"`
 }
 
 func runMatrix(args []string, stdout, stderr io.Writer) int {
@@ -106,6 +115,7 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&repos, "repo", "repository whose design system the values are matched to; repeat for a design system split across repositories (default .)")
 	expand := fs.Bool("expand", false, "also report layers inside component instances")
 	varsFile := fs.String("variables", "", "JSON object of Figma variable name -> value (e.g. saved get_variable_defs output); names properties bound to variables")
+	cfgPath := fs.String("config", "", "design-system contract (default: plumb.toml at the root of the first --repo, when present)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -140,9 +150,14 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}
+	contract, err := applyContract(*cfgPath, repos.roots()[0], rep)
+	if err != nil {
+		fmt.Fprintln(stderr, "plumb:", err)
+		return 2
+	}
 	m := match.Build(elements, rep)
 	out := MatrixOutput{Schema: 1, Source: src, Discovery: rep.Summary, Situations: m.Situations,
-		Elements: m.Elements, Drift: m.Drift, DSCandidates: m.DSCandidates}
+		Elements: m.Elements, Drift: m.Drift, DSCandidates: m.DSCandidates, Contract: contract, Warnings: m.Warnings}
 	if out.Situations == nil {
 		out.Situations = []match.Situation{}
 	}
@@ -157,6 +172,27 @@ func runMatrix(args []string, stdout, stderr io.Writer) int {
 	}
 	printText(stdout, out)
 	return 0
+}
+
+// applyContract loads the design-system contract (the --config file, else
+// plumb.toml at the repository root) and applies it to the discovery
+// report. It returns the config path used, "" when there is none.
+func applyContract(path, root string, rep *discover.Report) (string, error) {
+	if path == "" {
+		path = config.Find(root)
+	}
+	if path == "" {
+		return "", nil
+	}
+	cfg, err := config.Load(path)
+	if err != nil {
+		return "", err
+	}
+	ct, err := cfg.Contract(root)
+	if err != nil {
+		return "", err
+	}
+	return path, rep.Apply(ct)
 }
 
 func load(ref, file string, refresh bool) (*figma.NodesResponse, []string, Source, error) {
@@ -260,13 +296,49 @@ func printText(w io.Writer, out MatrixOutput) {
 			fmt.Fprintf(w, "  %s %s on %s\n", c.Category, c.Value, strings.Join(c.Nodes, ", "))
 		}
 	}
+	if out.Contract != "" {
+		printWarnings(w, out.Contract, out.Warnings)
+	}
+}
+
+// printWarnings prints the contract summary: counts per warning kind, then
+// one line per warning (an unmapped component once, with its elements).
+func printWarnings(w io.Writer, contract string, warnings []match.Warning) {
+	count := map[string]int{}
+	var lines []string
+	unmapped := map[string][]string{}
+	var unmappedOrder []string
+	for _, x := range warnings {
+		switch x.Kind {
+		case match.WarnNearest:
+			count[x.Kind]++
+			lines = append(lines, fmt.Sprintf("  nearest     %s %s %s = %s on %s: %s %s", x.Path, x.ElementID, x.Prop, x.Value, x.Platform, x.Token, x.CodeValue))
+		case match.WarnOffScale:
+			count[x.Kind]++
+			lines = append(lines, fmt.Sprintf("  off-scale   %s %s %s = %s on %s: no token of the role (policy error)", x.Path, x.ElementID, x.Prop, x.Value, x.Platform))
+		case match.WarnNotMapped:
+			if _, ok := unmapped[x.Value]; !ok {
+				unmappedOrder = append(unmappedOrder, x.Value)
+				count[x.Kind]++
+			}
+			unmapped[x.Value] = append(unmapped[x.Value], x.ElementID)
+		}
+	}
+	for _, name := range unmappedOrder {
+		lines = append(lines, fmt.Sprintf("  not mapped: %s (%s)", name, strings.Join(unmapped[name], ", ")))
+	}
+	fmt.Fprintf(w, "\ncontract %s: nearest %d, not mapped %d, off-scale %d\n", contract,
+		count[match.WarnNearest], count[match.WarnNotMapped], count[match.WarnOffScale])
+	for _, l := range lines {
+		fmt.Fprintln(w, l)
+	}
 }
 
 func refCell(ref *match.Ref) string {
 	switch {
 	case ref == nil:
 		return ""
-	case ref.Match == match.ByName || ref.Match == match.ByValue:
+	case ref.Match == match.ByName || ref.Match == match.ByValue || ref.Match == match.Nearest || ref.Match == match.Mapped:
 		return ref.Token + " (" + ref.Match + ")"
 	default:
 		return ref.Match
@@ -323,6 +395,7 @@ func runDiscover(args []string, stdout, stderr io.Writer) int {
 	var repos repoList
 	fs.Var(&repos, "repo", "repository root; repeat for several (default .)")
 	asJSON := fs.Bool("json", false, "print JSON")
+	cfgPath := fs.String("config", "", "design-system contract (default: plumb.toml at the root of the first --repo, when present)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -331,6 +404,10 @@ func runDiscover(args []string, stdout, stderr io.Writer) int {
 	}
 	rep, err := discover.Repo(repos.roots()...)
 	if err != nil {
+		fmt.Fprintln(stderr, "plumb:", err)
+		return 2
+	}
+	if _, err := applyContract(*cfgPath, repos.roots()[0], rep); err != nil {
 		fmt.Fprintln(stderr, "plumb:", err)
 		return 2
 	}

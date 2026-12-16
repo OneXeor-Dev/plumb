@@ -4,6 +4,7 @@
 package match
 
 import (
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,7 +21,33 @@ const (
 	Ambiguous = "ambiguous"
 	OffScale  = "off-scale"
 	None      = "none"
+	// Nearest is a value with no exact token mapped to the nearest token of
+	// its role, under the contract policy "nearest+warn"; always a warning.
+	Nearest = "nearest"
+	// Mapped is a component the contract maps to a code component.
+	Mapped = "mapped"
 )
+
+// Warning kinds.
+const (
+	WarnNearest   = "nearest"
+	WarnNotMapped = "not-mapped"
+	WarnOffScale  = "off-scale" // under the contract policy "error"
+)
+
+// Warning is a contract finding of matrix: a value mapped to the nearest
+// token, a value off the scale under the error policy, or a Figma component
+// the contract does not map.
+type Warning struct {
+	Kind      string            `json:"kind"`
+	ElementID string            `json:"element_id,omitempty"`
+	Path      string            `json:"path,omitempty"`
+	Prop      string            `json:"prop,omitempty"`
+	Platform  discover.Platform `json:"platform,omitempty"`
+	Value     string            `json:"value"`
+	Token     string            `json:"token,omitempty"`
+	CodeValue string            `json:"code_value,omitempty"`
+}
 
 // Situations: where the design system lives, per platform and category.
 const (
@@ -104,6 +131,7 @@ type Matrix struct {
 	Elements     []Element     `json:"elements"`
 	Drift        []Drift       `json:"drift"`
 	DSCandidates []DSCandidate `json:"ds_candidates"`
+	Warnings     []Warning     `json:"warnings,omitempty"`
 }
 
 // Category of a Figma property; "" for properties not matched in v0.1.
@@ -174,14 +202,35 @@ func Build(elements []figma.Element, rep *discover.Report) *Matrix {
 			if cat != "" {
 				mp.Refs = map[discover.Platform]*Ref{}
 				if identity(cat) {
+					mapping, mapped := component(rep.Contract, p)
 					for _, pl := range rep.Platforms {
+						if code := mapping[pl]; code != "" {
+							mp.Refs[pl] = byContract(code, Tokens(rep, pl, cat))
+							continue
+						}
 						mp.Refs[pl] = byIdentity(p.Value, Tokens(rep, pl, cat))
+					}
+					if cat == discover.Component && !mapped && rep.Contract != nil && len(rep.Contract.Components) > 0 {
+						m.Warnings = append(m.Warnings, Warning{Kind: WarnNotMapped, ElementID: el.ID, Path: el.Path, Prop: p.Prop, Value: p.Value})
 					}
 					out.Props = append(out.Props, mp)
 					continue
 				}
 				for _, pl := range rep.Platforms {
 					ref, drift := resolve(p, cat, Tokens(rep, pl, cat))
+					if ref.Match == OffScale && rep.Contract.Strict(pl, cat) {
+						switch rep.Contract.Policy {
+						case "nearest+warn":
+							ref = nearestRef(cat, p.Value, Tokens(rep, pl, cat), ref)
+							if ref.Match == Nearest {
+								m.Warnings = append(m.Warnings, Warning{Kind: WarnNearest, ElementID: el.ID, Path: el.Path, Prop: p.Prop,
+									Platform: pl, Value: p.Value, Token: ref.Token, CodeValue: ref.Value})
+							}
+						case "error":
+							m.Warnings = append(m.Warnings, Warning{Kind: WarnOffScale, ElementID: el.ID, Path: el.Path, Prop: p.Prop,
+								Platform: pl, Value: p.Value})
+						}
+					}
 					mp.Refs[pl] = ref
 					if drift != nil {
 						drift.Platform = pl
@@ -244,7 +293,11 @@ func appendOnce(list []string, id string) []string {
 //
 // The same token declared identically in parallel source sets (one per
 // build variant) is one token, not two candidates.
+//
+// A category the design-system contract configures is strict: only the
+// tokens of its role, no dimension.
 func Tokens(rep *discover.Report, pl discover.Platform, cat discover.Category) []discover.Token {
+	strict := rep.Contract.Strict(pl, cat)
 	var out []discover.Token
 	seen := map[string]bool{}
 	for _, t := range rep.Tokens {
@@ -255,7 +308,7 @@ func Tokens(rep *discover.Report, pl discover.Platform, cat discover.Category) [
 		if t.Platform != pl || t.Mode != "" {
 			continue
 		}
-		if t.Category == cat || (t.Category == discover.Dimension && (cat == discover.Spacing || cat == discover.Radius)) {
+		if t.Category == cat || (!strict && t.Category == discover.Dimension && (cat == discover.Spacing || cat == discover.Radius)) {
 			out = append(out, t)
 			seen[key] = true
 		}
@@ -296,6 +349,120 @@ func resolve(p figma.Prop, cat discover.Category, toks []discover.Token) (*Ref, 
 	default:
 		return &Ref{Match: Ambiguous, Candidates: candidates(hits)}, nil
 	}
+}
+
+// component returns the contract mapping of a Figma component prop, by
+// component name or component key.
+func component(ct *discover.Contract, p figma.Prop) (map[discover.Platform]string, bool) {
+	if ct == nil || p.Prop != "component" {
+		return nil, false
+	}
+	if m, ok := ct.Components[p.Value]; ok {
+		return m, true
+	}
+	if m, ok := ct.Components[p.ComponentKey]; ok && p.ComponentKey != "" {
+		return m, true
+	}
+	return nil, false
+}
+
+// byContract is the code component the contract names (validated to exist
+// when the contract was applied).
+func byContract(code string, toks []discover.Token) *Ref {
+	for _, t := range toks {
+		if t.Name == code || t.Qualified == code {
+			return &Ref{Match: Mapped, Token: t.Qualified, File: t.File, Line: t.Line}
+		}
+	}
+	return &Ref{Match: None}
+}
+
+// nearestRef picks the one token of the role closest to the value. Equally
+// close distinct tokens leave the value off-scale with both as candidates:
+// the policy approximates a value, it does not pick between names.
+func nearestRef(cat discover.Category, value string, toks []discover.Token, offScale *Ref) *Ref {
+	best := -1.0
+	var hits []discover.Token
+	for _, t := range dropAliases(toks) {
+		d, ok := distance(cat, value, t.Value)
+		if !ok {
+			continue
+		}
+		switch {
+		case best < 0 || d < best:
+			best, hits = d, []discover.Token{t}
+		case d == best:
+			hits = append(hits, t)
+		}
+	}
+	hits = dropAliases(hits)
+	switch len(hits) {
+	case 0:
+		return offScale
+	case 1:
+		t := hits[0]
+		return &Ref{Match: Nearest, Token: t.Qualified, Value: t.Value, File: t.File, Line: t.Line}
+	}
+	return &Ref{Match: OffScale, Candidates: candidates(hits)}
+}
+
+// distance between a Figma value and a code value of one category: the
+// absolute difference for lengths, the Euclidean distance of the RGBA
+// channels for colours, and for type the size difference plus the line
+// height difference plus a hundredth of the weight difference, over the
+// parts both sides state.
+func distance(cat discover.Category, figmaValue, codeValue string) (float64, bool) {
+	switch cat {
+	case discover.Colour:
+		a, ok1 := channels(figmaValue)
+		b, ok2 := channels(codeValue)
+		if !ok1 || !ok2 {
+			return 0, false
+		}
+		sum := 0.0
+		for i := range a {
+			sum += (a[i] - b[i]) * (a[i] - b[i])
+		}
+		return math.Sqrt(sum), true
+	case discover.Type:
+		f, c := strings.Split(figmaValue, "/"), strings.Split(codeValue, "/")
+		if len(f) != 3 || len(c) != 3 {
+			return 0, false
+		}
+		d, compared := 0.0, 0
+		for i, scale := range []float64{1, 1, 0.01} {
+			x, err1 := strconv.ParseFloat(f[i], 64)
+			y, err2 := strconv.ParseFloat(c[i], 64)
+			if err1 != nil || err2 != nil {
+				continue
+			}
+			d += math.Abs(x-y) * scale
+			compared++
+		}
+		return d, compared > 0 && c[0] != "-"
+	}
+	x, err1 := strconv.ParseFloat(figmaValue, 64)
+	y, err2 := strconv.ParseFloat(codeValue, 64)
+	if err1 != nil || err2 != nil {
+		return 0, false
+	}
+	return math.Abs(x - y), true
+}
+
+// channels parses #RRGGBBAA.
+func channels(v string) ([4]float64, bool) {
+	var out [4]float64
+	if len(v) != 9 || v[0] != '#' {
+		return out, false
+	}
+	for i := range out {
+		n, err := strconv.ParseUint(v[1+2*i:3+2*i], 16, 8)
+		if err != nil {
+			return out, false
+		}
+		out[i] = float64(n)
+	}
+	return out, true
 }
 
 // byIdentity matches an icon or component name. A code name whose words

@@ -33,7 +33,7 @@ func (c *collector) swift(file, src string) {
 		case t.Kind == source.Ident && (t.Text == "struct" || t.Text == "enum" || t.Text == "class" || t.Text == "extension"):
 			if i+1 < len(toks) && toks[i+1].Kind == source.Ident {
 				pending, pendingType = toks[i+1].Text, true
-				if t.Text == "struct" && inTypeBodies(stack) && !privateBefore(toks, i) && conformsToView(toks, i+2) {
+				if t.Text == "struct" && inTypeBodies(stack) && (c.role || !privateBefore(toks, i)) && conformsToView(toks, c.afterGenerics(toks, i+2)) {
 					c.add(Token{Platform: IOS, Category: Component, Name: pending, Qualified: pending, File: file, Line: t.Line})
 				}
 			}
@@ -46,10 +46,31 @@ func (c *collector) swift(file, src string) {
 			if len(stack) > 0 {
 				stack = stack[:len(stack)-1]
 			}
-		case (t.Is("let") || t.Is("var")) && inTypeBodies(stack) && (len(stack) == 0 || i > 0 && toks[i-1].Is("static")) && !privateBefore(toks, i):
+		case (t.Is("let") || t.Is("var")) && inTypeBodies(stack) && (len(stack) == 0 || i > 0 && toks[i-1].Is("static")) && (c.role || !privateBefore(toks, i)):
 			i = c.swiftDecl(file, toks, i, names(stack))
 		}
 	}
+}
+
+// afterGenerics skips a generic parameter clause (`<Label: View>`) at
+// toks[j] in a role file, where the contract says the views are.
+func (c *collector) afterGenerics(toks []source.Token, j int) int {
+	if !c.role || j >= len(toks) || !toks[j].Is("<") {
+		return j
+	}
+	depth := 0
+	for k := j; k < len(toks); k++ {
+		switch {
+		case toks[k].Is("<"):
+			depth++
+		case toks[k].Is(">"):
+			depth--
+			if depth == 0 {
+				return k + 1
+			}
+		}
+	}
+	return j
 }
 
 // conformsToView reports `: ... View ... {` after a struct name: a SwiftUI
