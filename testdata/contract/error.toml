@@ -1,0 +1,21 @@
+# Synthetic design-system contract for the tests. Relative paths are
+# relative to the repository (testdata/projects/contract).
+
+[roles.android]
+color      = ["../../contract-lib/android/Colors.kt"]
+typography = ["../../contract-lib/android/Typography.kt"]
+spacing    = ["../../contract-lib/android/Spacing.kt"]
+radius     = ["../../contract-lib/android/Corners.kt"]
+icon_size  = ["../../contract-lib/android/IconSize.kt"]
+components = ["../../contract-lib/android/Components.kt"]
+
+[roles.ios]
+spacing    = ["../../contract-lib/ios/Tokens.swift#Space"]
+radius     = ["../../contract-lib/ios/Tokens.swift#Corner"]
+components = ["../../contract-lib/ios/*.swift"]
+
+[components]
+"Select all" = { android = "CheckboxWithText", ios = "CheckboxWithTextView" }
+
+[policy]
+off_scale = "error"

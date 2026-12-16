@@ -37,6 +37,9 @@ const (
 	Dimension Category = "dimension"
 	Icon      Category = "icon"      // an image asset (drawable, image set, symbol set)
 	Component Category = "component" // a composable or SwiftUI view; Value is empty
+	// IconSize is a length a design-system contract declares as an icon
+	// size: never a spacing or a radius.
+	IconSize Category = "icon_size"
 )
 
 // Token is one design-system value declared in code.
@@ -51,7 +54,9 @@ type Token struct {
 	File      string   `json:"file"`
 	Line      int      `json:"line"`
 
-	alias string // name of the token this one points to, before resolution
+	alias   string     // name of the token this one points to, before resolution
+	overlay *typeParts // text style parts a `.copy(...)` changes on the alias target
+	copied  bool       // declared by a theme copy (`scheme.copy(primary = ...)`)
 }
 
 // Unresolved is a declaration that looks like a token but whose value plumb
@@ -80,7 +85,14 @@ type Report struct {
 	Tokens     []Token      `json:"tokens"`
 	Unresolved []Unresolved `json:"unresolved"`
 	Summary    []Entry      `json:"summary"`
+
+	// Contract is the design-system contract applied to this report, nil
+	// when there is none.
+	Contract *Contract `json:"-"`
 }
+
+// SkipDir reports a directory of build output or dependency caches.
+func SkipDir(name string) bool { return skipDirs[name] }
 
 // skipDirs are build outputs and dependency caches; their files are not the
 // project's own design system. Used only when the repo is not a git checkout.
@@ -102,40 +114,13 @@ func Repo(roots ...string) (*Report, error) {
 	present := map[Platform]bool{}
 	swiftIdents := map[string]bool{}
 	for _, f := range files {
-		name, path := f.Name, f.Path
 		switch {
-		case strings.HasSuffix(name, ".kt") || isValuesXML(name):
+		case strings.HasSuffix(f.Name, ".kt") || isValuesXML(f.Name):
 			present[Android] = true
-		case strings.HasSuffix(name, ".swift"):
+		case strings.HasSuffix(f.Name, ".swift"):
 			present[IOS] = true
 		}
-		switch {
-		case strings.HasSuffix(name, ".kt"):
-			if src, err := os.ReadFile(path); err == nil {
-				c.kotlin(name, string(src))
-			}
-		case strings.HasSuffix(name, ".swift"):
-			if src, err := os.ReadFile(path); err == nil {
-				c.swift(name, string(src))
-				for _, t := range source.Lex(string(src)) {
-					if t.Kind == source.Ident {
-						swiftIdents[t.Text] = true
-					}
-				}
-			}
-		case isValuesXML(name):
-			if src, err := os.ReadFile(path); err == nil {
-				c.androidValues(name, src)
-			}
-		case isDrawable(name):
-			c.androidDrawable(name, path)
-		case isAssetSet(name):
-			c.assetSet(name)
-		case strings.HasSuffix(name, "/Contents.json") && strings.Contains(name, ".colorset/"):
-			if src, err := os.ReadFile(path); err == nil {
-				c.colorset(name, src)
-			}
-		}
+		c.file(f.Name, f.Path, swiftIdents)
 	}
 	c.shareWithSwift(swiftIdents)
 	c.resolveAliases()
@@ -149,6 +134,41 @@ func Repo(roots ...string) (*Report, error) {
 		r.Platforms = []Platform{}
 	}
 	return r, nil
+}
+
+// file reads one source file by its kind: Kotlin, Swift, Android values,
+// drawables and asset-catalog sets. Identifiers of Swift files are added to
+// swiftIdents when it is not nil.
+func (c *collector) file(name, path string, swiftIdents map[string]bool) {
+	switch {
+	case strings.HasSuffix(name, ".kt"):
+		if src, err := os.ReadFile(path); err == nil {
+			c.kotlin(name, string(src))
+		}
+	case strings.HasSuffix(name, ".swift"):
+		if src, err := os.ReadFile(path); err == nil {
+			c.swift(name, string(src))
+			if swiftIdents != nil {
+				for _, t := range source.Lex(string(src)) {
+					if t.Kind == source.Ident {
+						swiftIdents[t.Text] = true
+					}
+				}
+			}
+		}
+	case isValuesXML(name):
+		if src, err := os.ReadFile(path); err == nil {
+			c.androidValues(name, src)
+		}
+	case isDrawable(name):
+		c.androidDrawable(name, path)
+	case isAssetSet(name):
+		c.assetSet(name)
+	case strings.HasSuffix(name, "/Contents.json") && strings.Contains(name, ".colorset/"):
+		if src, err := os.ReadFile(path); err == nil {
+			c.colorset(name, src)
+		}
+	}
 }
 
 // File is a source file plumb reads: Name as reported (relative to the
@@ -267,6 +287,10 @@ func isValuesXML(rel string) bool {
 type collector struct {
 	tokens     []Token
 	unresolved []Unresolved
+	// role is set while reading the files a contract names as a role: they
+	// are the design system by declaration, so private declarations count
+	// and theme copies (`base.copy(...)`) are followed.
+	role bool
 }
 
 func (c *collector) add(t Token) { c.tokens = append(c.tokens, t) }
@@ -285,11 +309,20 @@ func (c *collector) resolveAliases() {
 				continue
 			}
 			var hits []*Token
+			waiting := false
 			for j := range c.tokens {
 				o := &c.tokens[j]
-				if j != i && o.Platform == t.Platform && o.alias == "" && (o.Name == t.alias || o.Qualified == t.alias) {
-					hits = append(hits, o)
+				if j == i || o.Platform != t.Platform || (o.Name != t.alias && o.Qualified != t.alias) {
+					continue
 				}
+				if o.alias == "" {
+					hits = append(hits, o)
+				} else {
+					waiting = true
+				}
+			}
+			if t.overlay != nil && waiting {
+				continue // a copy waits until every same-named base is known
 			}
 			if len(hits) > 1 {
 				// A light and a dark variant share a name: an alias in a
@@ -302,8 +335,15 @@ func (c *collector) resolveAliases() {
 				}
 				hits = same
 			}
+			if c.role && len(hits) > 1 && sameValues(hits) {
+				hits = hits[:1] // one role declared by several themes alike
+			}
 			if len(hits) == 1 {
 				t.Value, t.AliasOf, t.alias = hits[0].Value, hits[0].Qualified, ""
+				if t.overlay != nil {
+					// A copy is a token of its own, not an alias.
+					t.Value, t.AliasOf, t.Category, t.overlay = t.overlay.apply(t.Value), "", Type, nil
+				}
 				if t.Category == "" || t.Category == Dimension {
 					t.Category = hits[0].Category
 				}
@@ -334,6 +374,15 @@ func (c *collector) resolveAliases() {
 	c.tokens = kept
 }
 
+func sameValues(toks []*Token) bool {
+	for _, t := range toks[1:] {
+		if t.Value != toks[0].Value || t.Category != toks[0].Category {
+			return false
+		}
+	}
+	return true
+}
+
 func (c *collector) report() *Report {
 	sort.SliceStable(c.tokens, func(i, j int) bool {
 		a, b := c.tokens[i], c.tokens[j]
@@ -352,8 +401,23 @@ func (c *collector) report() *Report {
 	if r.Unresolved == nil {
 		r.Unresolved = []Unresolved{}
 	}
+	r.summarize()
+	return r
+}
+
+// summarize computes the per platform and category summary. The icon_size
+// category appears only when a contract declares it.
+func (r *Report) summarize() {
+	cats := []Category{Type, Colour, Spacing, Radius, Dimension, Icon, Component}
+	for _, t := range r.Tokens {
+		if t.Category == IconSize {
+			cats = append(cats, IconSize)
+			break
+		}
+	}
+	r.Summary = nil
 	for _, p := range []Platform{Android, IOS} {
-		for _, cat := range []Category{Type, Colour, Spacing, Radius, Dimension, Icon, Component} {
+		for _, cat := range cats {
 			e := Entry{Platform: p, Category: cat}
 			files := map[string]bool{}
 			for _, t := range r.Tokens {
@@ -383,7 +447,6 @@ func (c *collector) report() *Report {
 			r.Summary = append(r.Summary, e)
 		}
 	}
-	return r
 }
 
 // lengthCategory decides spacing vs radius for a length from words in the

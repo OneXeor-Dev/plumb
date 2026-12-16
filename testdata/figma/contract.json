@@ -1,0 +1,205 @@
+{
+  "name": "Fixture file",
+  "version": "300",
+  "nodes": {
+    "5:1": {
+      "document": {
+        "id": "5:1",
+        "name": "Consent",
+        "type": "FRAME",
+        "layoutMode": "VERTICAL",
+        "itemSpacing": 24,
+        "children": [
+          {
+            "id": "5:2",
+            "name": "Body",
+            "type": "FRAME",
+            "layoutMode": "VERTICAL",
+            "itemSpacing": 20,
+            "paddingLeft": 16,
+            "paddingRight": 16,
+            "cornerRadius": 10,
+            "fills": [
+              {
+                "type": "SOLID",
+                "color": {
+                  "r": 0.9568627450980393,
+                  "g": 0.9607843137254902,
+                  "b": 0.9647058823529412,
+                  "a": 1
+                }
+              }
+            ],
+            "children": [
+              {
+                "id": "5:3",
+                "name": "Title",
+                "type": "TEXT",
+                "characters": "Review and accept",
+                "style": {
+                  "fontFamily": "Sans",
+                  "fontSize": 24,
+                  "lineHeightPx": 30,
+                  "fontWeight": 700
+                },
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0.058823529411764705,
+                      "g": 0.058823529411764705,
+                      "b": 0.058823529411764705,
+                      "a": 1
+                    }
+                  }
+                ],
+                "styles": {
+                  "text": "S:headline"
+                }
+              },
+              {
+                "id": "5:4",
+                "name": "Body",
+                "type": "TEXT",
+                "characters": "We need your consent.",
+                "style": {
+                  "fontFamily": "Sans",
+                  "fontSize": 14,
+                  "lineHeightPx": 20,
+                  "fontWeight": 400
+                },
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0.20392156862745098,
+                      "g": 0.22745098039215686,
+                      "b": 0.23137254901960785,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5:5",
+            "name": "Select all",
+            "type": "INSTANCE",
+            "componentId": "C:select",
+            "children": [
+              {
+                "id": "I5:5;1:1",
+                "name": "Label",
+                "type": "TEXT",
+                "characters": "Select all",
+                "style": {
+                  "fontFamily": "Sans",
+                  "fontSize": 14,
+                  "lineHeightPx": 20,
+                  "fontWeight": 600
+                },
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0.058823529411764705,
+                      "g": 0.058823529411764705,
+                      "b": 0.058823529411764705,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5:6",
+            "name": "Badge",
+            "type": "INSTANCE",
+            "componentId": "C:badge",
+            "children": [
+              {
+                "id": "I5:6;1:1",
+                "name": "Label",
+                "type": "TEXT",
+                "characters": "New",
+                "style": {
+                  "fontFamily": "Sans",
+                  "fontSize": 12,
+                  "lineHeightPx": 16,
+                  "fontWeight": 500
+                },
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0.058823529411764705,
+                      "g": 0.058823529411764705,
+                      "b": 0.058823529411764705,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5:7",
+            "name": "Footer",
+            "type": "FRAME",
+            "layoutMode": "HORIZONTAL",
+            "itemSpacing": 6,
+            "paddingTop": 12,
+            "children": [
+              {
+                "id": "5:8",
+                "name": "Hint",
+                "type": "TEXT",
+                "characters": "Read the documents",
+                "style": {
+                  "fontFamily": "Sans",
+                  "fontSize": 14,
+                  "lineHeightPx": 20,
+                  "fontWeight": 400
+                },
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "color": {
+                      "r": 0.20392156862745098,
+                      "g": 0.22745098039215686,
+                      "b": 0.23137254901960785,
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "components": {
+        "C:select": {
+          "key": "FIXTUREKEY-select",
+          "name": "Select all",
+          "componentSetId": "",
+          "remote": false
+        },
+        "C:badge": {
+          "key": "FIXTUREKEY-badge",
+          "name": "Badge",
+          "componentSetId": "",
+          "remote": false
+        }
+      },
+      "componentSets": {},
+      "styles": {
+        "S:headline": {
+          "name": "Headline/Small Bold",
+          "styleType": "TEXT"
+        }
+      }
+    }
+  }
+}

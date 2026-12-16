@@ -37,6 +37,9 @@ type Prop struct {
 	Value      string `json:"value"`
 	FigmaName  string `json:"figma_name,omitempty"`
 	VariableID string `json:"variable_id,omitempty"`
+	// ComponentKey is the published key of an instance's main component,
+	// for a design-system contract that maps components by key.
+	ComponentKey string `json:"component_key,omitempty"`
 }
 
 // Elements walks every requested node and returns its elements in document
@@ -186,7 +189,7 @@ func (w *walker) componentProp(n *Node) Prop {
 	if name == "" {
 		name = n.Name
 	}
-	return Prop{Prop: "component", Value: name}
+	return Prop{Prop: "component", Value: name, ComponentKey: comp.Key}
 }
 
 func (w *walker) styleName(n *Node, kind string) string {

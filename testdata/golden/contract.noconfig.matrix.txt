@@ -1,0 +1,29 @@
+situation android: type=figma-only  colour=none  spacing=code-only  radius=code-only
+situation ios: type=figma-only  colour=none  spacing=none  radius=none
+
+element              id   prop           figma                          android                 ios
+Consent/Body         5:2  padding_right  16                             off-scale               none
+                          padding_left   16                             off-scale               none
+                          gap            20                             AppIconSize.sm (value)  none
+                          radius         10                             off-scale               none
+                          fill           #F4F5F6FF                      none                    none
+Consent/Body/Title   5:3  type           Headline/Small Bold 24/30/700  none                    none
+                          fill           #0F0F0FFF                      none                    none
+Consent/Body/Body    5:4  type           14/20/400                      none                    none
+                          fill           #343A3BFF                      none                    none
+Consent/Select all   5:5  component      Select all                     none                    none
+Consent/Badge        5:6  component      Badge                          none                    none
+Consent/Footer       5:7  padding_top    12                             off-scale               none
+                          gap            6                              off-scale               none
+Consent/Footer/Hint  5:8  type           14/20/400                      none                    none
+                          fill           #343A3BFF                      none                    none
+
+questions:
+  Consent/Body 5:2 padding_right = 16 on android: no token has this value; nearest AppIconSize.sm 20
+  Consent/Body 5:2 padding_left = 16 on android: no token has this value; nearest AppIconSize.sm 20
+  Consent/Body 5:2 radius = 10 on android: no token has this value; nearest AppIconSize.sm 20
+  Consent/Footer 5:7 padding_top = 12 on android: no token has this value; nearest AppIconSize.sm 20
+  Consent/Footer 5:7 gap = 6 on android: no token has this value; nearest AppIconSize.sm 20
+
+repeated values with no design system (candidates):
+  colour #343A3BFF on 5:4, 5:8

@@ -29,6 +29,8 @@ Output is a `TokenSet`: tokens `{category, name, qualifiedName, value, file, lin
 - The scan covers the whole repo minus build output and VCS-ignored paths. `--repo` repeats: a design system split between an app and a shared library is discovered from both. Paths are relative to the first root; files of other roots are reported as the root joined with the relative path, and anchors into them use that form.
 - A discovery report is always emitted: per platform × category `found N at <files>`, `none`, or `partial: K unresolved`.
 
+- A design-system contract (contract.md) can name the files of each role, inside or outside the repository; a configured category is then read only from them.
+
 ## Decisions
 | Chosen | Rejected | Reason |
 |---|---|---|

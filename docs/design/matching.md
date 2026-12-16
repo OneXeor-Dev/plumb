@@ -4,7 +4,7 @@
 A designer who named a style `Title/S` meant the role, not the numbers. Names survive value drift; values are the fallback when no name exists.
 
 ## What
-For each element property: `match ∈ {name, value, ambiguous, off-scale, none}`, plus the token(s) per platform and evidence.
+For each element property: `match ∈ {name, value, ambiguous, off-scale, none}` (plus `nearest` and `mapped` under a design-system contract), plus the token(s) per platform and evidence.
 
 ## How
 **1. Name (when the Figma property has a style or variable name).**
@@ -27,6 +27,9 @@ For each element property: `match ∈ {name, value, ambiguous, off-scale, none}`
 
 ### Icons and components
 Matched by name only; there is no value. A code name whose words equal the end of the Figma name's words is a match (`Icons/Arrow Back` → `arrow_back`, `Buttons/Primary Button` → `PrimaryButton`), longest first; several of the same length are ambiguous. Otherwise a code name that ends with the words of the Figma name's last segment (`Icons/Close` → `ic_close`) is a candidate only, always reported as ambiguous so the caller confirms it in the plan. No drift, no off-scale, no repeated-value candidates.
+
+### Design-system contract
+With a contract (contract.md) a configured category matches only its role's tokens. Under `policy.off_scale = "nearest+warn"` a value of such a category with no exact token gets `nearest` (the one closest token of the role, reported as a warning); under `error` it stays `off-scale` and fails `check`. A `[components]` entry gives `mapped`.
 
 ## Decisions
 | Chosen | Rejected | Reason |

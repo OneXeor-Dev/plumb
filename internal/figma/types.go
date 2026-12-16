@@ -22,6 +22,7 @@ type NodeEntry struct {
 
 // Component is an entry of NodeEntry.Components.
 type Component struct {
+	Key            string `json:"key"`
 	Name           string `json:"name"`
 	ComponentSetID string `json:"componentSetId"`
 	Remote         bool   `json:"remote"`

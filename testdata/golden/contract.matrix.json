@@ -1,0 +1,600 @@
+{
+  "schema": 1,
+  "source": {
+    "nodes": [
+      "5:1"
+    ],
+    "version": "300"
+  },
+  "discovery": [
+    {
+      "platform": "android",
+      "category": "type",
+      "status": "found",
+      "count": 3,
+      "files": [
+        "../../contract-lib/android/Typography.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "status": "found",
+      "count": 4,
+      "files": [
+        "../../contract-lib/android/Colors.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "status": "found",
+      "count": 4,
+      "files": [
+        "../../contract-lib/android/Spacing.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "../../contract-lib/android/Corners.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "dimension",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "android/app/src/main/java/app/ui/Consent.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "icon",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "android",
+      "category": "component",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "../../contract-lib/android/Components.kt",
+        "android/app/src/main/java/app/ui/Consent.kt"
+      ]
+    },
+    {
+      "platform": "android",
+      "category": "icon_size",
+      "status": "found",
+      "count": 1,
+      "files": [
+        "../../contract-lib/android/IconSize.kt"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "status": "found",
+      "count": 4,
+      "files": [
+        "../../contract-lib/ios/Tokens.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "../../contract-lib/ios/Tokens.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "dimension",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "icon",
+      "status": "none",
+      "count": 0
+    },
+    {
+      "platform": "ios",
+      "category": "component",
+      "status": "found",
+      "count": 2,
+      "files": [
+        "../../contract-lib/ios/Views.swift",
+        "ios/App/ConsentView.swift"
+      ]
+    },
+    {
+      "platform": "ios",
+      "category": "icon_size",
+      "status": "none",
+      "count": 0
+    }
+  ],
+  "situations": [
+    {
+      "platform": "android",
+      "category": "type",
+      "situation": "figma+code"
+    },
+    {
+      "platform": "android",
+      "category": "colour",
+      "situation": "code-only"
+    },
+    {
+      "platform": "android",
+      "category": "spacing",
+      "situation": "code-only"
+    },
+    {
+      "platform": "android",
+      "category": "radius",
+      "situation": "code-only"
+    },
+    {
+      "platform": "ios",
+      "category": "type",
+      "situation": "figma-only"
+    },
+    {
+      "platform": "ios",
+      "category": "colour",
+      "situation": "none"
+    },
+    {
+      "platform": "ios",
+      "category": "spacing",
+      "situation": "code-only"
+    },
+    {
+      "platform": "ios",
+      "category": "radius",
+      "situation": "code-only"
+    }
+  ],
+  "elements": [
+    {
+      "id": "5:2",
+      "path": "Consent/Body",
+      "kind": "container",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "padding_right",
+          "value": "16",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.lg",
+              "value": "16",
+              "file": "../../contract-lib/android/Spacing.kt",
+              "line": 8
+            },
+            "ios": {
+              "match": "value",
+              "token": "Space.lg",
+              "value": "16",
+              "file": "../../contract-lib/ios/Tokens.swift",
+              "line": 6
+            }
+          }
+        },
+        {
+          "prop": "padding_left",
+          "value": "16",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.lg",
+              "value": "16",
+              "file": "../../contract-lib/android/Spacing.kt",
+              "line": 8
+            },
+            "ios": {
+              "match": "value",
+              "token": "Space.lg",
+              "value": "16",
+              "file": "../../contract-lib/ios/Tokens.swift",
+              "line": 6
+            }
+          }
+        },
+        {
+          "prop": "gap",
+          "value": "20",
+          "refs": {
+            "android": {
+              "match": "nearest",
+              "token": "Spacing.lg",
+              "value": "16",
+              "file": "../../contract-lib/android/Spacing.kt",
+              "line": 8
+            },
+            "ios": {
+              "match": "nearest",
+              "token": "Space.lg",
+              "value": "16",
+              "file": "../../contract-lib/ios/Tokens.swift",
+              "line": 6
+            }
+          }
+        },
+        {
+          "prop": "radius",
+          "value": "10",
+          "refs": {
+            "android": {
+              "match": "nearest",
+              "token": "Corners.sm",
+              "value": "8",
+              "file": "../../contract-lib/android/Corners.kt",
+              "line": 6
+            },
+            "ios": {
+              "match": "nearest",
+              "token": "Corner.sm",
+              "value": "8",
+              "file": "../../contract-lib/ios/Tokens.swift",
+              "line": 11
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#F4F5F6FF",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "LightColors.surfaceContainerLow",
+              "value": "#F4F5F6FF",
+              "file": "../../contract-lib/android/Colors.kt",
+              "line": 13
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5:3",
+      "path": "Consent/Body/Title",
+      "kind": "text",
+      "text": "Review and accept",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "24/30/700",
+          "figma_name": "Headline/Small Bold",
+          "refs": {
+            "android": {
+              "match": "name",
+              "token": "headlineSmallBold",
+              "value": "24/30/700",
+              "file": "../../contract-lib/android/Typography.kt",
+              "line": 18
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#0F0F0FFF",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "LightColors.onSurface",
+              "value": "#0F0F0FFF",
+              "file": "../../contract-lib/android/Colors.kt",
+              "line": 11
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5:4",
+      "path": "Consent/Body/Body",
+      "kind": "text",
+      "text": "We need your consent.",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "14/20/400",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "AppTypography.bodyMedium",
+              "value": "14/20/400",
+              "file": "../../contract-lib/android/Typography.kt",
+              "line": 13
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#343A3BFF",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "LightColors.onSurfaceVariant",
+              "value": "#343A3BFF",
+              "file": "../../contract-lib/android/Colors.kt",
+              "line": 12
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5:5",
+      "path": "Consent/Select all",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Select all",
+          "component_key": "FIXTUREKEY-select",
+          "refs": {
+            "android": {
+              "match": "mapped",
+              "token": "CheckboxWithText",
+              "file": "../../contract-lib/android/Components.kt",
+              "line": 6
+            },
+            "ios": {
+              "match": "mapped",
+              "token": "CheckboxWithTextView",
+              "file": "../../contract-lib/ios/Views.swift",
+              "line": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5:6",
+      "path": "Consent/Badge",
+      "kind": "component",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "component",
+          "value": "Badge",
+          "component_key": "FIXTUREKEY-badge",
+          "refs": {
+            "android": {
+              "match": "none"
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5:7",
+      "path": "Consent/Footer",
+      "kind": "container",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "padding_top",
+          "value": "12",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "Spacing.md",
+              "value": "12",
+              "file": "../../contract-lib/android/Spacing.kt",
+              "line": 7
+            },
+            "ios": {
+              "match": "value",
+              "token": "Space.md",
+              "value": "12",
+              "file": "../../contract-lib/ios/Tokens.swift",
+              "line": 5
+            }
+          }
+        },
+        {
+          "prop": "gap",
+          "value": "6",
+          "refs": {
+            "android": {
+              "match": "nearest",
+              "token": "Spacing.sm",
+              "value": "8",
+              "file": "../../contract-lib/android/Spacing.kt",
+              "line": 6
+            },
+            "ios": {
+              "match": "nearest",
+              "token": "Space.sm",
+              "value": "8",
+              "file": "../../contract-lib/ios/Tokens.swift",
+              "line": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "5:8",
+      "path": "Consent/Footer/Hint",
+      "kind": "text",
+      "text": "Read the documents",
+      "anchors": {
+        "android": "",
+        "ios": ""
+      },
+      "props": [
+        {
+          "prop": "type",
+          "value": "14/20/400",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "AppTypography.bodyMedium",
+              "value": "14/20/400",
+              "file": "../../contract-lib/android/Typography.kt",
+              "line": 13
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        },
+        {
+          "prop": "fill",
+          "value": "#343A3BFF",
+          "refs": {
+            "android": {
+              "match": "value",
+              "token": "LightColors.onSurfaceVariant",
+              "value": "#343A3BFF",
+              "file": "../../contract-lib/android/Colors.kt",
+              "line": 12
+            },
+            "ios": {
+              "match": "none"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "drift": [],
+  "ds_candidates": [],
+  "contract": "../../testdata/contract/nearest.toml",
+  "warnings": [
+    {
+      "kind": "nearest",
+      "element_id": "5:2",
+      "path": "Consent/Body",
+      "prop": "gap",
+      "platform": "android",
+      "value": "20",
+      "token": "Spacing.lg",
+      "code_value": "16"
+    },
+    {
+      "kind": "nearest",
+      "element_id": "5:2",
+      "path": "Consent/Body",
+      "prop": "gap",
+      "platform": "ios",
+      "value": "20",
+      "token": "Space.lg",
+      "code_value": "16"
+    },
+    {
+      "kind": "nearest",
+      "element_id": "5:2",
+      "path": "Consent/Body",
+      "prop": "radius",
+      "platform": "android",
+      "value": "10",
+      "token": "Corners.sm",
+      "code_value": "8"
+    },
+    {
+      "kind": "nearest",
+      "element_id": "5:2",
+      "path": "Consent/Body",
+      "prop": "radius",
+      "platform": "ios",
+      "value": "10",
+      "token": "Corner.sm",
+      "code_value": "8"
+    },
+    {
+      "kind": "not-mapped",
+      "element_id": "5:6",
+      "path": "Consent/Badge",
+      "prop": "component",
+      "value": "Badge"
+    },
+    {
+      "kind": "nearest",
+      "element_id": "5:7",
+      "path": "Consent/Footer",
+      "prop": "gap",
+      "platform": "android",
+      "value": "6",
+      "token": "Spacing.sm",
+      "code_value": "8"
+    },
+    {
+      "kind": "nearest",
+      "element_id": "5:7",
+      "path": "Consent/Footer",
+      "prop": "gap",
+      "platform": "ios",
+      "value": "6",
+      "token": "Space.sm",
+      "code_value": "8"
+    }
+  ]
+}

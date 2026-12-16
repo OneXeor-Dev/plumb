@@ -7,6 +7,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Design-system contract: an optional `plumb.toml` (repository root) or `--config <file>` for `matrix`, `check` and `discover` (MCP `config_path`). `[roles.android|ios]` names the files of each role (`color`, `typography`, `spacing`, `radius`, `icon_size`, `icons`, `components`; absolute, `~/` or repo-relative paths, globs with `**`, `#Symbol`, outside the repo allowed); a configured category matches only its role's tokens, so a gap is never matched to an icon size. Role files count private declarations, theme copies (`base().copy(primary = ...)`) and text-style copies. `[components]` maps a Figma component (name or key) to the code component per platform: match `mapped`, ok in `check` when called. `[policy] off_scale = "nearest+warn"` maps a value without a token to the nearest token of its role (match `nearest`, a warning); `"error"` keeps it off-scale and `check` reports `OFF_SCALE`. A path that matches nothing or a mapped component not found is an error; an unmapped Figma component is a warning. Matrix output adds a contract summary (text) and `contract`/`warnings` (JSON); without a contract the output is unchanged. Component elements carry the main component's `component_key` when Figma sends it.
 - A plan element may carry `not_built` (the reason): `plumb check` skips it, text ties included, and reports its properties as not checked with that reason.
 
 ### Changed

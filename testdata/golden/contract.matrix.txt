@@ -1,0 +1,28 @@
+situation android: type=figma+code  colour=code-only  spacing=code-only  radius=code-only
+situation ios: type=figma-only  colour=none  spacing=code-only  radius=code-only
+
+element              id   prop           figma                          android                                  ios
+Consent/Body         5:2  padding_right  16                             Spacing.lg (value)                       Space.lg (value)
+                          padding_left   16                             Spacing.lg (value)                       Space.lg (value)
+                          gap            20                             Spacing.lg (nearest)                     Space.lg (nearest)
+                          radius         10                             Corners.sm (nearest)                     Corner.sm (nearest)
+                          fill           #F4F5F6FF                      LightColors.surfaceContainerLow (value)  none
+Consent/Body/Title   5:3  type           Headline/Small Bold 24/30/700  headlineSmallBold (name)                 none
+                          fill           #0F0F0FFF                      LightColors.onSurface (value)            none
+Consent/Body/Body    5:4  type           14/20/400                      AppTypography.bodyMedium (value)         none
+                          fill           #343A3BFF                      LightColors.onSurfaceVariant (value)     none
+Consent/Select all   5:5  component      Select all                     CheckboxWithText (mapped)                CheckboxWithTextView (mapped)
+Consent/Badge        5:6  component      Badge                          none                                     none
+Consent/Footer       5:7  padding_top    12                             Spacing.md (value)                       Space.md (value)
+                          gap            6                              Spacing.sm (nearest)                     Space.sm (nearest)
+Consent/Footer/Hint  5:8  type           14/20/400                      AppTypography.bodyMedium (value)         none
+                          fill           #343A3BFF                      LightColors.onSurfaceVariant (value)     none
+
+contract ../../testdata/contract/nearest.toml: nearest 6, not mapped 1, off-scale 0
+  nearest     Consent/Body 5:2 gap = 20 on android: Spacing.lg 16
+  nearest     Consent/Body 5:2 gap = 20 on ios: Space.lg 16
+  nearest     Consent/Body 5:2 radius = 10 on android: Corners.sm 8
+  nearest     Consent/Body 5:2 radius = 10 on ios: Corner.sm 8
+  nearest     Consent/Footer 5:7 gap = 6 on android: Spacing.sm 8
+  nearest     Consent/Footer 5:7 gap = 6 on ios: Space.sm 8
+  not mapped: Badge (5:6)
